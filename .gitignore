@@ -15,3 +15,6 @@ app/release/
 
 # stato locale del tool
 .codewhale/
+
+# file di stato locale per l'agente: non va mai su GitHub
+DEVELOPMENT_STATE.md
