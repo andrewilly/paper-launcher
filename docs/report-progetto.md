@@ -251,3 +251,18 @@ Richieste dell'utente successive alla v0.1.0:
   `softprops/action-gh-release`. Gli APK release rinominati `paper-launcher-<versione>.apk`.
 - `SystemWallpaperTest` aggiunto; versione 0.3.0 (versionCode 3).
 
+## 14. Aggiornamento v0.4.0 — 28/12/2026
+
+Segnalazione: lo sfondo color carta si vedeva solo nel quarto inferiore dello schermo.
+Causa probabile: `WallpaperManager.setBitmap` con un bitmap 64×64 viene scalato/croppato in modo
+anomalo da One UI. Correzioni:
+
+- `applyPaper` ora costruisce il bitmap alla risoluzione dello schermo (`resources.displayMetrics`) e usa
+  `eraseColor`; niente più swatch 64×64.
+- Aggiunti sfondi PNG pronti in `wallpapers/` per l'impostazione manuale:
+  `carta-1440x3040.png`, `carta-1080x2280.png`, `inchiostro-1440x3040.png`, `inchiostro-1080x2280.png`
+  (PNG RGB a tinta unita, verificati con sips e lettura pixel: #F4EFE4 e #1F1E1B).
+- Istruzioni manuali (Galleria → Imposta come sfondo → Schermata Home) nel README; avviso di
+disattivare l'opzione in-app per non farla sovrascrivere.
+- Versione 0.4.0 (versionCode 4).
+

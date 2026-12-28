@@ -8,7 +8,7 @@ funziona da Android 8 (API 26).
 
 Licenza **GPL-3.0** (`LICENSE`). Nessuna rete, nessun permesso runtime, nessun tracker.
 
-## Cosa fa (v0.3.0)
+## Cosa fa (v0.4.0)
 
 - **Home predefinita**: intent-filter `HOME` + `MAIN` + `DEFAULT` + `LAUNCHER`, `singleTask`.
 - **Home**: data in maiuscoletto e orologio serif; griglia 3×3 o 4×4; fino a 9 app preferite
@@ -57,6 +57,31 @@ Se dopo l'installazione il tasto Home apre ancora One UI, manca solo questo pass
 
 L'APK debug (`paper-launcher-debug`, firmato dalla chiave debug di CI) serve solo per una
 prova pulita: ha una firma diversa dalla release e non si aggiorna sopra di essa.
+
+## Sfondi pronti (impostazione manuale)
+
+Se preferisci impostare lo sfondo a mano, in `wallpapers/` ci sono PNG a piena risoluzione
+dello schermo del S10+ (rapporto 19:9, nessun ritaglio):
+
+- [wallpapers/carta-1440x3040.png](wallpapers/carta-1440x3040.png) — carta `#F4EFE4`, risoluzione nativa
+- [wallpapers/carta-1080x2280.png](wallpapers/carta-1080x2280.png) — carta `#F4EFE4`, FHD+ (impostazione predefinita S10+)
+- [wallpapers/inchiostro-1440x3040.png](wallpapers/inchiostro-1440x3040.png) — inchiostro `#1F1E1B`
+- [wallpapers/inchiostro-1080x2280.png](wallpapers/inchiostro-1080x2280.png) — inchiostro `#1F1E1B`, FHD+
+
+Link diretto al file (da aprire o salvare):
+`https://raw.githubusercontent.com/andrewilly/paper-launcher/main/wallpapers/carta-1080x2280.png`
+
+**Impostazione su Samsung S10+ (One UI 4.1)**
+
+1. Copia il PNG sul telefono (o salvalo dal link sopra con il browser).
+2. Galleria → apri l'immagine → menu ⋮ → **Imposta come sfondo** → **Schermata Home**.
+   In alternativa: Impostazioni → **Sfondo e stile** → **Sfondi** → **Dalla Galleria** → scegli il PNG.
+3. Prima di farlo, **disattiva** in Paper Launcher → Aspetto → **Sfondo di sistema**: se resta
+   attivo, alla prossima apertura o cambio tema l'app riscrive lo sfondo col suo (e disattivandolo
+   ripristina quello che aveva salvato).
+
+Con l'aggiornamento v0.4.0 l'opzione in-app usa un bitmap a piena risoluzione dello schermo
+(prima era 64×64, e One UI lo applicava solo a una porzione di schermo).
 
 ## Aggiornamenti (perché prima dava errore e come è risolto)
 
@@ -111,6 +136,7 @@ compila debug e release e pubblica due artifact (`paper-launcher-debug`,
 - `app/src/main/res/drawable/ic_*.xml` — 22 VectorDrawable (20 icone app + ricerca + indietro)
 - `tools/svg_to_drawable.py` — converte lo sprite del mockup in VectorDrawable
 - `preview/` — mockup HTML interattivo e anteprime PNG
+- `wallpapers/` — sfondi pronti color carta/inchiostro per S10+ (PNG 1440×3040 e 1080×2280)
 - `docs/` — report di progetto e ricerca GitHub
 
 ## Licenza

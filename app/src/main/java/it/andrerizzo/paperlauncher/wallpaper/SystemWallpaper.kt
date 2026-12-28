@@ -3,7 +3,6 @@ package it.andrerizzo.paperlauncher.wallpaper
 import android.app.WallpaperManager
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
 import androidx.core.graphics.drawable.toBitmap
 import java.io.File
@@ -13,6 +12,7 @@ import java.io.File
  *
  * Usa il permesso normale SET_WALLPAPER (nessun popup). Prima di sovrascrivere salva
  * l'immagine attuale in filesDir; disattivando l'opzione la ripristina.
+ * In alternativa, se preferisci impostarlo a mano, i PNG pronti sono in `wallpapers/`.
  */
 object SystemWallpaper {
 
@@ -26,10 +26,15 @@ object SystemWallpaper {
         val manager = WallpaperManager.getInstance(context)
         backupCurrent(context, manager)
         return try {
-            val swatch = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888)
-            Canvas(swatch).drawColor(paperColor(dark))
-            manager.setBitmap(swatch, null, true, WallpaperManager.FLAG_SYSTEM)
-            swatch.recycle()
+            // Bitmap a piena risoluzione dello schermo: un'immagine piccola (64x64) su One UI
+            // viene applicata male (compare solo in una porzione dello schermo).
+            val metrics = context.resources.displayMetrics
+            val width = metrics.widthPixels.coerceAtLeast(1)
+            val height = metrics.heightPixels.coerceAtLeast(1)
+            val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            bitmap.eraseColor(paperColor(dark))
+            manager.setBitmap(bitmap, null, true, WallpaperManager.FLAG_SYSTEM)
+            bitmap.recycle()
             true
         } catch (t: Throwable) {
             false
