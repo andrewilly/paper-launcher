@@ -18,7 +18,7 @@ class PinnedOrderTest {
         val order = listOf("a", "b", "c")
         assertEquals(listOf("b", "a", "c"), PinnedOrder.move(order, "b", -1))
         assertEquals(listOf("a", "c", "b"), PinnedOrder.move(order, "b", 1))
-        assertEquals(listOf("c", "a", "b"), PinnedOrder.move(order, "c", -1))
+        assertEquals(listOf("a", "c", "b"), PinnedOrder.move(order, "c", -1))
     }
 
     @Test
