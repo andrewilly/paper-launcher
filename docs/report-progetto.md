@@ -1,0 +1,193 @@
+# Report — launcher minimale "carta e inchiostro" per Galaxy S10+
+
+Data: 28/12/2026 · Stato: **proposta — nessun codice dell'app scritto, in attesa del tuo OK**
+
+---
+
+## 1. Obiettivo
+
+Sostituire la home di Samsung con un launcher che si comporti e si veda come un e-reader:
+sfondo color carta, testo grigio scuro, icone stilizzate a tratto sottile per ogni app.
+Niente colori, niente animazioni decorative, niente rete, niente tracker.
+
+## 2. Vincoli misurati (non ipotizzati)
+
+**Telefono** — Galaxy S10+ (serie SM-G975):
+
+- Ultima versione ufficiale: Android 12 / One UI 4.1 → **API 31**. È il tetto reale di target runtime.
+- Schermo 6.4" Dynamic AMOLED, 1440×3040, 19:9, 522 ppi; risoluzione di sistema impostabile a FHD+ 1080×2280.
+- Non è un pannello e-ink: la resa "carta" è una scelta grafica, non un vincolo hardware.
+  Il tema "inchiostro" scuro ha anche un vantaggio reale: meno pixel accesi su AMOLED.
+
+**Macchina di sviluppo** (verificato ora in questa cartella):
+
+- `java` presente solo come stub di macOS → **nessun JDK installato**.
+- `gradle` assente, `ANDROID_HOME` vuoto, `adb` assente, `gh` assente.
+- `node`, `python3`, `git` presenti. La cartella non è ancora un repository git.
+- Firefox è installabile da riga di comando in headless: è così che ho generato le anteprime PNG del mockup.
+
+⇒ **Fase 0 obbligatoria**: installare JDK 17 + Android SDK Command-line Tools (o Android Studio completo), poi `adb`.
+Il Gradle wrapper (`./gradlew`) evita di installare Gradle a parte. Peso stimato SDK: ~1.5 GB.
+
+## 3. Ricerca GitHub — sintesi operativa
+
+Dettaglio completo in `docs/ricerca-github.md`. Il quadrato:
+
+- **gezimos/inkOS** (582★, Kotlin + Compose Material 3, GPL-3.0, minSdk 26, target 36): il riferimento moderno
+  per un launcher e-ink. Multipagina, orologio configurabile, drawer con indice A–Z, ricerca. Usa `QUERY_ALL_PACKAGES`.
+- **tanujnotes/Olauncher** (4.103★, Kotlin, Views, GPL-3.0, minSdk 24, target 36): il riferimento di minimalismo e UX.
+- **Modificator/E-Ink-Launcher** (265★, Java, Apache-2.0, minSdk 14, target 28): la prova che un launcher e-ink
+  sta in una sola Activity e pochissime dipendenze.
+- **jrpie/launcher** (535★, Kotlin, Views, minSdk 21, target 36): documentazione esemplare su build CLI e scope.
+- Minori: **readblio** (21★, e-ink + lettura), **kolauncher** (18★), **zanjie1999/Eink-Launcher** (29★), **ThinkLauncher** (94★).
+
+Cosa fanno tutti allo stesso modo:
+
+1. `MAIN` + `HOME` + `DEFAULT` + `LAUNCHER` sull'Activity, `singleTask`, `excludeFromRecents`.
+2. `QUERY_ALL_PACKAGES` (obbligatorio su Android 11+ per vedere le altre app). Nessun permesso runtime.
+3. Nessun set di icone disegnate a mano: mostrano testo o icone di sistema desaturate.
+   **Il nostro punto di differenza è proprio lì.**
+4. Build via Gradle wrapper + JDK 17 + Android SDK.
+
+## 4. Design: "Carta e inchiostro"
+
+Guarda prima `preview/mockup.html` (interattivo, si apre nel browser) e i due PNG affiancati
+`preview/mockup-carta.png` e `preview/mockup-inchiostro.png`. Tre schermate simulate:
+
+1. **Home** — data in maiuscoletto spaziato, orologio grande in serif con numeri "old-style",
+   filetto corto al centro, 6 app su griglia 3×3 con anello hairline, riga in basso "Tutte le app".
+   Barra di stato ridotta a orario + segnale/wifi/batteria a tratto fine.
+2. **Tutte le app** — ricerca con sottolineatura, griglia 4 colonne su 20 icone, indice alfabetico
+   A–Z sul bordo destro (lettera corrente in inchiostro pieno, le altre sbiadite).
+3. **Aspetto** — impostazioni: tema Carta/Inchiostro, carattere, dimensione testo, colonne home,
+   icone stilizzate on/off, etichette on/off, animazioni off.
+
+**Palette**
+
+- Carta `#F4EFE4` · Carta 2 `#ECE6D7` · Inchiostro `#2C2A26` · Inchiostro soft `#5A564D` · Inchiostro faint `#8F8A7C`
+- Filetti a `rgba(44,42,38,.16)`, forte `.42`.
+- Tema notte: fondo `#1F1E1B`, inchiostro `#D9D3C4`.
+
+**Tipografia**
+
+- Serif da libro: Iowan Old Style / Palatino in mockup; nell'app **Literata** (OFL, Google Fonts) includendo il file
+  nel pacchetto — nessuna chiamata di rete.
+- Numeri old-style per orologio e contatori; etichette 11 e 9.5, tracking largo sui maiuscoletti.
+
+**Icone**
+
+- Line-art su griglia 24×24, tratto 1.45, terminali arrotondati, unico colore ereditato (`currentColor`).
+- 20 icone disegnate a mano per il mockup: telefono, messaggi, fotocamera, galleria, browser/globo,
+  impostazioni/slider, calendario, orologio, musica, note, file, contatti, meteo, calcolatrice, mappa, posta,
+  negozio, registratore, podcast, libro.
+- Nell'app: gli stessi disegni diventano **VectorDrawable** in `res/drawable` (o `ImageVector` in Compose),
+  mappati per `packageName` (es. `com.samsung.android.dialer` → `ic_phone`).
+- **Fallback per le app non mappate**: icona reale dell'app passata in scala di grigi e contrastata,
+  dentro lo stesso cerchio hairline. Su Android 12 non esiste l'API `monochrome` (arriva con Android 13),
+  quindi la conversione la facciamo noi con `ColorMatrixSaturation = 0` + soglia.
+  Nessuna icona di terzi viene ridistribuita: i fallback sono generati a runtime dal telefono.
+
+**Stati**
+
+- Normale: anello `rule`. Hover/pressione: anello `rule-soft`; `:active` inverte (fondo inchiostro, icona carta).
+- Nessuna animazione oltre 150 ms; opzione per disattivarle del tutto (già prevista in Impostazioni).
+
+## 5. Architettura proposta
+
+- **Linguaggio/UI**: Kotlin + Jetpack Compose (come inkOS, l'approccio più rapido per un layout tipografico
+  così curato), Material 3 usato solo per struttura e accessibilità, tema personalizzato.
+- **SDK**: `minSdk 26` (Android 8), `targetSdk 34` (o 36), `compileSdk 34/36`; **test reale su API 31** (Android 12).
+- **JDK 17**, AGP 8.x, Gradle wrapper committato. Nessuna dipendenza oltre AndroidX + Compose + lifecycle.
+- Pacchetti:
+
+```
+it.minimallauncher.paper (nome provvisorio)
+├─ MainActivity.kt          manifest HOME/DEFAULT, singleTask, edge-to-edge
+├─ data/AppRepository.kt    PackageManager.queryIntentActivities(MAIN/LAUNCHER), cache, ordinamento
+├─ data/AppEntry.kt         label, packageName, component, icona (memoizzata in LRU)
+├─ ui/LauncherState.kt      schermata corrente (Home / Drawer / Aspetto), ricerca, impostazioni
+├─ ui/home/HomeScreen.kt    data, orologio, griglia 3×3, piede "Tutte le app"
+├─ ui/drawer/DrawerScreen.kt ricerca, griglia 4 col, indice A–Z
+├─ ui/settings/SettingsScreen.kt
+├─ ui/theme/Paper.kt        token colore (carta/inchiostro), tipografia, dimensioni
+├─ icons/IconMap.kt         packageName → R.drawable.ic_*
+├─ icons/LegacyIcon.kt      fallback monocromatico per app non mappate
+└─ settings/Preferences.kt  DataStore: tema, font scale, colonne, etichette, animazioni
+```
+
+- **Persistenza**: Jetpack DataStore (file locale), zero rete, zero permessi internet nel manifest.
+- **Permessi manifest**: solo `QUERY_ALL_PACKAGES` con `tools:ignore`. Nessun permesso runtime.
+- **Aggiornamento**: `BroadcastReceiver` per `PACKAGE_ADDED/REMOVED/REPLACED` per non ricalcolare a ogni frame.
+
+## 6. Funzionalità
+
+**v0.1 (MVP)**
+
+- Registrazione come launcher di sistema (selezione "Home predefinita").
+- Home: data, orologio, griglia configurabile 3×3 / 4×4, app preferite, apertura diretta.
+- Drawer: ricerca istantanea, ordinamento alfabetico, indice A–Z, apertura.
+- Icone line-art mappate + fallback monocromatico automatico.
+- Tema carta e tema inchiostro; scala testo; etichette on/off; animazioni on/off.
+- Impostazioni: nascondi app, rinomina etichetta, riordina preferiti, scelta icone.
+
+**v0.2 (dopo la v0.1, solo se vuoi)**
+
+- Long-press: info app, disinstalla, nascondi.
+- Gesture: swipe su per il drawer, doppio tap per spegnere lo schermo / sospendere (solo se disponibile).
+- Import/export impostazioni in JSON.
+- Profili (es. "lettura" con tre app e orologio analogico a tratto).
+
+**Fuori scope (decise ora per non gonfiare il progetto)**
+
+- Widget Android nativi (complessità sproporzionata per un launcher minimale; inkOS li ha, noi no in v0.1).
+- Icone a colori, temi multipli, font premium, feed/news, meteo, ricerca web.
+- Play Store: sideload via `adb install` / APK firmato a mano, così nessuna revisione esterna.
+
+## 7. Piano di lavoro (dopo il tuo OK)
+
+| Fase | Contenuto | Verifica |
+|---|---|---|
+| 0 | Installazione JDK 17 + Android SDK cmdline tools + `adb`; `git init` | `java -version`, `sdkmanager --list`, `adb devices` |
+| 1 | Scaffold: Gradle wrapper, manifest con HOME, MainActivity vuota che si registra come launcher | `./gradlew :app:assembleDebug`; `adb install` su S10+; scelta come home predefinita |
+| 2 | Tema Paper (token, Literata nel pacchetto), tipografia, stati | Screenshot da emulatore API 31 confrontato con il mockup |
+| 3 | AppRepository + Home + Drawer funzionanti con icone di sistema | Apertura di ogni app elencata; rotazione; cambio app predefinita |
+| 4 | Set icone line-art (VectorDrawable) + mappa package Samsung + fallback grigio | Verifica su S10+: 20 icone mappate + app non mappate coerenti |
+| 5 | Impostazioni (DataStore), hides, rinomina, tema notte | Test funzionale: ogni toggle persiste dopo riavvio |
+| 6 | Bug hunt (lifecycle, race su package updates, cache icone), release | `assembleRelease` + verifica APK: dimensione, `aapt dump`, installazione pulita, sessione d'uso reale |
+
+Tempi realistici: fasi 1–3 in una sessione di lavoro, fase 4 e 5 in una seconda, fase 6 più il tempo di
+uso sul telefono per scovare difetti Samsung-specifici.
+
+## 8. Rischi e mitigazioni
+
+- **Samsung One UI**: se il launcher non viene eletto "predefinito" torna alla home Samsung; su Android 12 il
+  primo avvio chiede la scelta. Verificheremo anche il comportamento del tasto Home e del multitasking.
+  Alcune gesture One UI (swipe da bordo) restano di sistema e non si possono rimuovere senza root: lo diciamo ora.
+- **`QUERY_ALL_PACKAGES`**: sui sideload nessun problema; sul Play Store verrebbe scrutinato. Non ci andiamo in v0.1.
+- **Prestazioni delle icone**: `Drawable` restituiti da PackageManager vanno cacheati per package+versione,
+  altrimenti apertura del drawer a scatti. Cache LRU + invalidazione su `PACKAGE_REPLACED`.
+- **Qualità del fallback**: icone Samsung/scaricate possono avere sfondi scuri o gradienti che in scala di
+  grigi diventano macchie. Regola: soglia di contrasto adattiva; per le app che usi davvero, le disegniamo a mano.
+- **Ritardi di aggiornamento elenco app**: risolto con BroadcastReceiver e refresh su `onResume`.
+- **Toolchain assente**: è il vero blocco alla partenza; senza SDK non si può compilare né installare.
+
+## 9. Cosa mi serve da te per partire (in ordine)
+
+1. **OK allo sviluppo** (hai detto che inizio solo dopo il tuo assenso).
+2. **Licenza**: GPL-3.0 (come inkOS/Olauncher, coerenza con l'ecosistema libero) oppure Apache-2.0/MIT?
+3. **Toolchain**: posso installare JDK 17 + Android SDK cmdline tools (~1.5 GB) su questa macchina,
+   oppure preferisci usare Android Studio che hai già?
+4. **Stack**: confermi Kotlin + Compose (consigliato) o preferisci Views/RecyclerView (più leggero, stile Olauncher)?
+5. **Nome e package id**: propongo nome "Paper Launcher", `it.andrerizzo.paperlauncher`.
+   Dimmi se hai un nome tuo.
+6. **Icone**: parto con le 20 icone del mockup. Quando il telefono è collegato con `adb`, posso leggere
+   l'elenco dei package installati (`adb shell pm list packages`) per preparare la mappa precisa
+   (Telefono, Messaggi Samsung, Samsung Notes, Galaxy Store, ecc.). In alternativa il fallback copre tutte le altre.
+
+## 10. File prodotti in questa fase (nessun codice dell'app)
+
+- `preview/mockup.html` — simulazione grafica interattiva: 3 schermate, tema Carta/Inchiostro,
+  icone cliccabili con feedback, palette commentata.
+- `preview/mockup-carta.png` e `preview/mockup-inchiostro.png` — anteprime statiche (generate con Firefox headless).
+- `docs/ricerca-github.md` — survey dei progetti GitHub con stack, SDK, licenze e link.
+- `docs/report-progetto.md` — questo documento.

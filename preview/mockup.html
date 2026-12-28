@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minimal Launcher — simulazione grafica</title>
+<style>
+  :root{
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Literata, Georgia, "Times New Roman", serif;
+    --desk: #d8d1c2;
+    --desk-ink: #4b463c;
+    --paper: #f4efe4;
+    --paper-2: #ece6d7;
+    --ink: #2c2a26;
+    --ink-soft: #5a564d;
+    --ink-faint: #8f8a7c;
+    --rule: rgba(44,42,38,.16);
+    --rule-strong: rgba(44,42,38,.42);
+    --bezel: #161513;
+    --shadow: 0 26px 60px rgba(35,30,20,.32), 0 1px 0 rgba(255,255,255,.35) inset;
+  }
+  body.dark{
+    --desk: #292723;
+    --desk-ink: #b9b3a4;
+    --paper: #1f1e1b;
+    --paper-2: #262420;
+    --ink: #d9d3c4;
+    --ink-soft: #a9a395;
+    --ink-faint: #746f63;
+    --rule: rgba(217,211,196,.14);
+    --rule-strong: rgba(217,211,196,.38);
+    --bezel: #0a0a09;
+    --shadow: 0 26px 60px rgba(0,0,0,.55), 0 1px 0 rgba(255,255,255,.08) inset;
+  }
+  *{ box-sizing: border-box; }
+  html, body{ margin:0; }
+  body{
+    font-family: var(--serif);
+    background:
+      radial-gradient(1200px 700px at 50% -10%, rgba(255,255,255,.22), transparent 70%),
+      var(--desk);
+    color: var(--desk-ink);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .desk-head{ max-width: 1260px; margin: 0 auto; padding: 34px 28px 6px; }
+  .desk-head h1{
+    margin: 0;
+    font-size: 30px;
+    font-weight: 500;
+    letter-spacing: .01em;
+    color: var(--desk-ink);
+  }
+  .desk-head h1 em{ font-style: italic; font-weight: 400; opacity: .75; }
+  .desk-head p{ margin: 6px 0 0; font-size: 13.5px; letter-spacing: .02em; opacity: .85; }
+  .controls{ display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; align-items: center; }
+  .controls button{
+    font-family: var(--serif);
+    font-size: 12px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--desk-ink);
+    background: transparent;
+    border: 1px solid color-mix(in srgb, var(--desk-ink) 40%, transparent);
+    border-radius: 999px;
+    padding: 7px 16px;
+    cursor: pointer;
+    transition: background .18s ease, color .18s ease, border-color .18s ease;
+  }
+  .controls button.on{
+    background: var(--desk-ink);
+    color: var(--desk);
+    border-color: var(--desk-ink);
+  }
+  .chips{ display: flex; gap: 16px; margin-left: 8px; flex-wrap: wrap; align-items: center; }
+  .chip{ display: inline-flex; align-items: center; gap: 7px; font-size: 11px; letter-spacing: .04em; opacity: .85; }
+  .chip i{ width: 13px; height: 13px; border-radius: 50%; border: 1px solid rgba(0,0,0,.22); display: inline-block; }
+
+  .devices{
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 54px;
+    padding: 34px 24px 26px;
+    max-width: 1320px; margin: 0 auto;
+  }
+  .device{ margin: 0; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .device figcaption{
+    font-size: 11px; letter-spacing: .22em; text-transform: uppercase; opacity: .7;
+  }
+  .bezel{
+    position: relative; width: 356px; height: 741px; padding: 8px; border-radius: 36px;
+    background: linear-gradient(155deg, #34322c 0%, var(--bezel) 45%, #0c0c0b 100%);
+    box-shadow: var(--shadow);
+  }
+  .bezel::before{
+    content:""; position:absolute; inset:2px; border-radius:34px; pointer-events:none;
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.18), inset 0 -1px 2px rgba(0,0,0,.6);
+  }
+  .screen{
+    position: relative; width: 340px; height: 725px; border-radius: 28px; overflow: hidden;
+    background: var(--paper); color: var(--ink);
+    display: flex; flex-direction: column;
+    padding: 18px 22px 18px;
+    transition: background .25s ease, color .25s ease;
+    box-shadow: inset 0 0 46px rgba(80,62,26,.07);
+  }
+  .screen::after{
+    content:""; position:absolute; inset:0; pointer-events:none; z-index:5;
+    opacity:.06; mix-blend-mode: soft-light;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .punch{
+    position: absolute; top: 9px; right: 14px; width: 24px; height: 9px; border-radius: 6px;
+    background: #0a0a09; box-shadow: inset 0 1px 1px rgba(255,255,255,.06); z-index: 6;
+  }
+
+  /* ---------- typography helpers ---------- */
+  .kicker{ font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-soft); }
+  .icon{ width: 26px; height: 26px; display: block; fill: none; stroke: currentColor; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; }
+  .sprite{ position: absolute; width: 0; height: 0; overflow: hidden; }
+
+  /* ---------- home ---------- */
+  .home{ padding: 16px 22px 16px; }
+  .status{
+    display: flex; justify-content: flex-end; align-items: center; gap: 7px;
+    padding-right: 30px; height: 16px; color: var(--ink-soft);
+  }
+  .status .icon{ width: 15px; height: 15px; stroke-width: 1.5; }
+  .status .clock-chip{ font-size: 11px; letter-spacing: .04em; margin-right: 4px; font-variant-numeric: oldstyle-nums; }
+  .home-hero{ margin-top: 58px; text-align: center; }
+  .home-hero .date{ font-size: 11.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-soft); }
+  .home-hero .time{
+    margin-top: 10px; font-size: 64px; line-height: .95; font-weight: 400; letter-spacing: .01em;
+    font-variant-numeric: oldstyle-nums;
+  }
+  .home-hero .rule{ width: 34px; height: 1px; background: var(--rule-strong); margin: 24px auto 0; }
+  .home-grid{
+    margin-top: 44px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px 6px;
+    justify-items: center;
+  }
+  .home .app .glyph{
+    width: 64px; height: 64px; border-radius: 50%;
+    border: 1px solid var(--rule); display: grid; place-items: center;
+    transition: background .16s ease, color .16s ease, border-color .16s ease, transform .16s ease;
+  }
+  .home .app .glyph .icon{ width: 32px; height: 32px; stroke-width: 1.35; }
+  .home .app .label{ margin-top: 9px; font-size: 11px; letter-spacing: .05em; color: var(--ink-soft); }
+  .app{
+    background: none; border: 0; padding: 0; color: inherit; font-family: inherit; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; -webkit-tap-highlight-color: transparent;
+  }
+  .app:hover .glyph{ border-color: var(--rule-strong); }
+  .app:active .glyph{ background: var(--ink); color: var(--paper); border-color: var(--ink); transform: scale(.96); }
+  .app:focus-visible{ outline: 1px dashed var(--ink-soft); outline-offset: 4px; border-radius: 4px; }
+  .home-foot{
+    margin-top: auto; padding-top: 14px; border-top: 1px solid var(--rule);
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+    font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-soft);
+    background: none; border-left: 0; border-right: 0; border-bottom: 0; font-family: inherit; cursor: pointer;
+    width: 100%;
+  }
+  .home-foot .icon{ width: 15px; height: 15px; }
+  .home-foot:hover{ color: var(--ink); }
+
+  /* ---------- drawer ---------- */
+  .drawer{ padding: 22px 26px 16px 20px; }
+  .drawer-head{ display: flex; align-items: baseline; justify-content: space-between; }
+  .drawer-head h2{ margin: 0; font-size: 22px; font-weight: 500; letter-spacing: .02em; }
+  .drawer-head .count{ font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-faint); }
+  .search{
+    margin-top: 12px; padding: 0 0 8px; border-bottom: 1px solid var(--rule);
+    display: flex; align-items: center; gap: 9px; color: var(--ink-faint); font-size: 12.5px; letter-spacing: .04em;
+  }
+  .search .icon{ width: 16px; height: 16px; }
+  .drawer-grid{
+    margin-top: 16px; display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 15px 2px; justify-items: center; position: relative; z-index: 1;
+    flex: 1; align-content: space-between; padding-bottom: 8px;
+  }
+  .drawer .app .glyph{
+    width: 48px; height: 48px; border-radius: 50%;
+    display: grid; place-items: center; color: var(--ink);
+    transition: background .16s ease, color .16s ease, border-color .16s ease, transform .16s ease;
+    border: 1px solid transparent;
+  }
+  .drawer .app .glyph .icon{ width: 28px; height: 28px; stroke-width: 1.4; }
+  .drawer .app:hover .glyph{ border-color: var(--rule); }
+  .drawer .app:active .glyph{ background: var(--ink); color: var(--paper); transform: scale(.95); }
+  .drawer .app .label{ margin-top: 5px; font-size: 9.5px; letter-spacing: .02em; color: var(--ink-soft); max-width: 70px; text-align: center; }
+  .az{
+    position: absolute; right: 7px; top: 118px; bottom: 30px;
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+    font-size: 7.5px; letter-spacing: 0; color: var(--ink-faint); z-index: 2; user-select: none;
+    line-height: 1;
+  }
+  .az span.on{ color: var(--ink); font-weight: 600; }
+
+  /* ---------- settings ---------- */
+  .settings{ padding: 26px 22px 18px; }
+  .settings-head{ display: flex; align-items: center; gap: 12px; }
+  .settings-head .back{
+    width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--rule);
+    display: grid; place-items: center; background: none; color: var(--ink); cursor: pointer; padding: 0;
+  }
+  .settings-head .back .icon{ width: 15px; height: 15px; }
+  .settings-head h2{ margin: 0; font-size: 21px; font-weight: 500; letter-spacing: .02em; }
+  .settings-sub{ margin: 8px 0 0 42px; font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-faint); }
+  .rows{ margin-top: 22px; }
+  .row{
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 13px 0; border-bottom: 1px solid var(--rule); font-size: 13px;
+  }
+  .row .name{ color: var(--ink); letter-spacing: .01em; }
+  .row .hint{ display: block; margin-top: 2px; font-size: 10px; letter-spacing: .05em; color: var(--ink-faint); font-style: italic; }
+  .row .value{ font-size: 11.5px; letter-spacing: .04em; color: var(--ink-soft); white-space: nowrap; }
+  .seg{
+    display: inline-flex; border: 1px solid var(--rule-strong); border-radius: 999px; padding: 2px; gap: 2px;
+  }
+  .seg span{ font-size: 10px; letter-spacing: .08em; text-transform: uppercase; padding: 5px 10px; border-radius: 999px; color: var(--ink-soft); }
+  .seg span.on{ background: var(--ink); color: var(--paper); }
+  .switch{
+    width: 38px; height: 21px; border-radius: 999px; border: 1px solid var(--rule-strong);
+    position: relative; flex: none; transition: background .18s ease, border-color .18s ease;
+  }
+  .switch i{
+    position: absolute; top: 50%; left: 3px; width: 13px; height: 13px; margin-top: -6.5px; border-radius: 50%;
+    background: var(--ink-soft); transition: left .18s ease, background .18s ease;
+  }
+  .switch.on{ background: var(--ink); border-color: var(--ink); }
+  .switch.on i{ left: 20px; background: var(--paper); }
+  .slider{ position: relative; width: 112px; height: 16px; flex: none; }
+  .slider .track{ position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--rule-strong); }
+  .slider .fill{ position: absolute; left: 0; top: 50%; width: 54%; height: 1px; background: var(--ink); }
+  .slider .knob{ position: absolute; top: 50%; left: 54%; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: var(--ink); }
+  .settings-foot{
+    margin-top: auto; padding-top: 12px; border-top: 1px solid var(--rule);
+    font-size: 10px; letter-spacing: .08em; color: var(--ink-faint); text-align: center;
+  }
+  .aa{ font-size: 19px; letter-spacing: .02em; color: var(--ink); }
+  .aa em{ font-style: italic; opacity: .7; }
+
+  /* ---------- toast ---------- */
+  .toast{
+    position: absolute; left: 50%; bottom: 34px; transform: translate(-50%, 8px);
+    background: var(--ink); color: var(--paper); font-family: var(--serif);
+    font-size: 11px; letter-spacing: .08em; padding: 7px 16px; border-radius: 999px;
+    opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; z-index: 10;
+    white-space: nowrap;
+  }
+  .toast.show{ opacity: .94; transform: translate(-50%, 0); }
+
+  footer.desk-foot{
+    max-width: 1260px; margin: 0 auto; padding: 4px 28px 40px;
+    font-size: 11.5px; letter-spacing: .03em; opacity: .72; line-height: 1.6;
+  }
+  @media (max-width: 900px){
+    .chips{ margin-left: 0; }
+    .devices{ gap: 34px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ sprite icone (line-art, 24x24) ============ -->
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.2 4h2.3c.4 0 .7.3.8.7l.9 3.1c.1.4 0 .8-.3 1L8.3 10a11.5 11.5 0 0 0 5.7 5.7l1.2-1.6c.2-.3.6-.4 1-.3l3.1.9c.4.1.7.4.7.8v2.3c0 .6-.5 1.1-1.1 1.1C11.4 19.2 4.8 12.6 5.1 5.1 5.1 4.5 5.6 4 6.2 4Z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-7.5L8 19.5v-3H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5Z"/><circle cx="8.6" cy="11" r=".75" fill="currentColor" stroke="none"/><circle cx="12" cy="11" r=".75" fill="currentColor" stroke="none"/><circle cx="15.4" cy="11" r=".75" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.5h3.2l1.3-2h7l1.3 2H20a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 20 18.5H4A1.5 1.5 0 0 1 2.5 17v-7A1.5 1.5 0 0 1 4 8.5Z"/><circle cx="12" cy="13.2" r="3.2"/><circle cx="18.2" cy="11" r=".55" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-gallery" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/><circle cx="8.2" cy="9.7" r="1.2"/><path d="m4.8 17.2 4.6-4.6 3.4 3.4 2.6-2.2 3.8 3.9"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="3.6" ry="8.5"/><path d="M3.5 12h17M4.6 8.2h14.8M4.6 15.8h14.8"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h6.9M17.1 7H20"/><circle cx="14" cy="7" r="1.8"/><path d="M4 12h1.9M11.1 12H20"/><circle cx="8" cy="12" r="1.8"/><path d="M4 17h6.9M17.1 17H20"/><circle cx="14" cy="17" r="1.8"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="1.5"/><path d="M4 9.8h16M8 3.5v3.2M16 3.5v3.2"/><circle cx="8.4" cy="13.4" r=".6" fill="currentColor" stroke="none"/><circle cx="12" cy="13.4" r=".6" fill="currentColor" stroke="none"/><circle cx="15.6" cy="13.4" r=".6" fill="currentColor" stroke="none"/><circle cx="8.4" cy="16.8" r=".6" fill="currentColor" stroke="none"/><circle cx="12" cy="16.8" r=".6" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.2v5l3.4 2"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9.2 17.6V5.9l8.8-1.9v11.4"/><circle cx="7.2" cy="17.6" r="2.1"/><circle cx="16" cy="15.4" r="2.1"/></symbol>
+  <symbol id="i-notes" viewBox="0 0 24 24"><path d="M6.5 3.5H14l4.5 4.5v12.5h-12z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 15.6h6M9 9.5h2.4"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 6.5h6l2 2.2h9v10H3.5z"/></symbol>
+  <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.2"/><path d="M5.6 19.6c.8-3.2 3.2-5 6.4-5s5.6 1.8 6.4 5"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 3.4v2M12 18.6v2M3.4 12h2M18.6 12h2M5.9 5.9l1.5 1.5M16.6 16.6l1.5 1.5M18.1 5.9l-1.5 1.5M7.4 16.6l-1.5 1.5"/></symbol>
+  <symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3.2" width="14" height="17.6" rx="1.6"/><rect x="8" y="6.4" width="8" height="3" rx=".6"/><circle cx="9.2" cy="13" r=".6" fill="currentColor" stroke="none"/><circle cx="12" cy="13" r=".6" fill="currentColor" stroke="none"/><circle cx="14.8" cy="13" r=".6" fill="currentColor" stroke="none"/><circle cx="9.2" cy="16.6" r=".6" fill="currentColor" stroke="none"/><circle cx="12" cy="16.6" r=".6" fill="currentColor" stroke="none"/><circle cx="14.8" cy="16.6" r=".6" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21c4-4.6 6.5-7.7 6.5-10.8A6.5 6.5 0 0 0 5.5 10.2C5.5 13.3 8 16.4 12 21Z"/><circle cx="12" cy="10.2" r="2.2"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.8" width="17" height="12.4" rx="1.5"/><path d="m4.4 7 7.6 5.8L19.6 7"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5.8 8h12.4l1 12H4.8z"/><path d="M9 8V6.6a3 3 0 0 1 6 0V8"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9.5" y="3.5" width="5" height="9.5" rx="2.5"/><path d="M6.5 11a5.5 5.5 0 0 0 11 0M12 16.5v4M9 20.5h6"/></symbol>
+  <symbol id="i-podcast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/><path d="M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.3 5.3a9.5 9.5 0 0 0 0 13.4M18.7 5.3a9.5 9.5 0 0 1 0 13.4"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.6C10.5 5.4 8 4.9 4.5 5.1v12.5c3.5-.2 6 .3 7.5 1.5 1.5-1.2 4-1.7 7.5-1.5V5.1c-3.5-.2-6 .3-7.5 1.5Z"/><path d="M12 6.6v12.5"/></symbol>
+  <symbol id="i-signal" viewBox="0 0 24 24"><path d="M4 19v-3.5M9.3 19v-7M14.7 19V8.5M20 19V5"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3.5 9.5a13 13 0 0 1 17 0M6.6 13a8.6 8.6 0 0 1 10.8 0M9.6 16.4a4.2 4.2 0 0 1 4.8 0"/><circle cx="12" cy="19.4" r=".9" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24"><rect x="2.5" y="8" width="17" height="8" rx="1.6"/><path d="M22 10.4v3.2"/><rect x="4.5" y="10" width="9" height="4" rx=".6" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4.6 4.6"/></symbol>
+  <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m6.5 14.5 5.5-5.5 5.5 5.5"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m14.5 6.5-5.5 5.5 5.5 5.5"/></symbol>
+</svg>
+
+<header class="desk-head">
+  <h1>Minimal Launcher <em>— simulazione grafica</em></h1>
+  <p>Galaxy S10+ · 19:9 · carta #F4EFE4 · inchiostro #2C2A26 · icone line-art 1.45 px</p>
+  <div class="controls">
+    <button type="button" data-theme="light" class="on">Carta</button>
+    <button type="button" data-theme="dark">Inchiostro (notte)</button>
+    <div class="chips" aria-label="Palette">
+      <span class="chip"><i style="background:#F4EFE4"></i>carta</span>
+      <span class="chip"><i style="background:#ECE6D7"></i>carta 2</span>
+      <span class="chip"><i style="background:#5A564D"></i>inchiostro soft</span>
+      <span class="chip"><i style="background:#2C2A26"></i>inchiostro</span>
+    </div>
+  </div>
+</header>
+
+<main class="devices">
+
+  <!-- ================= HOME ================= -->
+  <figure class="device">
+    <div class="bezel">
+      <div class="screen home" data-screen="home">
+        <div class="punch"></div>
+        <div class="status">
+          <span class="clock-chip">17:45</span>
+          <svg class="icon"><use href="#i-signal"/></svg>
+          <svg class="icon"><use href="#i-wifi"/></svg>
+          <svg class="icon"><use href="#i-battery"/></svg>
+        </div>
+
+        <div class="home-hero">
+          <div class="date">domenica 28 dicembre</div>
+          <div class="time">17:45</div>
+          <div class="rule"></div>
+        </div>
+
+        <div class="home-grid">
+          <button class="app" type="button" data-label="Telefono">
+            <span class="glyph"><svg class="icon"><use href="#i-phone"/></svg></span>
+            <span class="label">Telefono</span>
+          </button>
+          <button class="app" type="button" data-label="Messaggi">
+            <span class="glyph"><svg class="icon"><use href="#i-chat"/></svg></span>
+            <span class="label">Messaggi</span>
+          </button>
+          <button class="app" type="button" data-label="Fotocamera">
+            <span class="glyph"><svg class="icon"><use href="#i-camera"/></svg></span>
+            <span class="label">Fotocamera</span>
+          </button>
+          <button class="app" type="button" data-label="Browser">
+            <span class="glyph"><svg class="icon"><use href="#i-globe"/></svg></span>
+            <span class="label">Browser</span>
+          </button>
+          <button class="app" type="button" data-label="Musica">
+            <span class="glyph"><svg class="icon"><use href="#i-music"/></svg></span>
+            <span class="label">Musica</span>
+          </button>
+          <button class="app" type="button" data-label="Lettura">
+            <span class="glyph"><svg class="icon"><use href="#i-book"/></svg></span>
+            <span class="label">Lettura</span>
+          </button>
+        </div>
+
+        <button class="home-foot" type="button" data-label="Tutte le app">
+          <svg class="icon"><use href="#i-chevron-up"/></svg>
+          Tutte le app
+        </button>
+      </div>
+      <div class="toast" data-toast></div>
+    </div>
+    <figcaption>01 — Home</figcaption>
+  </figure>
+
+  <!-- ================= DRAWER ================= -->
+  <figure class="device">
+    <div class="bezel">
+      <div class="screen drawer" data-screen="drawer">
+        <div class="punch"></div>
+        <div class="drawer-head">
+          <h2>Tutte le app</h2>
+          <span class="count">20</span>
+        </div>
+        <div class="search">
+          <svg class="icon"><use href="#i-search"/></svg>
+          Cerca un'app…
+        </div>
+
+        <div class="drawer-grid">
+          <button class="app" type="button" data-label="Browser"><span class="glyph"><svg class="icon"><use href="#i-globe"/></svg></span><span class="label">Browser</span></button>
+          <button class="app" type="button" data-label="Calcolatrice"><span class="glyph"><svg class="icon"><use href="#i-calc"/></svg></span><span class="label">Calcolatrice</span></button>
+          <button class="app" type="button" data-label="Calendario"><span class="glyph"><svg class="icon"><use href="#i-calendar"/></svg></span><span class="label">Calendario</span></button>
+          <button class="app" type="button" data-label="Contatti"><span class="glyph"><svg class="icon"><use href="#i-person"/></svg></span><span class="label">Contatti</span></button>
+          <button class="app" type="button" data-label="File"><span class="glyph"><svg class="icon"><use href="#i-folder"/></svg></span><span class="label">File</span></button>
+          <button class="app" type="button" data-label="Fotocamera"><span class="glyph"><svg class="icon"><use href="#i-camera"/></svg></span><span class="label">Fotocamera</span></button>
+          <button class="app" type="button" data-label="Galleria"><span class="glyph"><svg class="icon"><use href="#i-gallery"/></svg></span><span class="label">Galleria</span></button>
+          <button class="app" type="button" data-label="Impostazioni"><span class="glyph"><svg class="icon"><use href="#i-sliders"/></svg></span><span class="label">Impostazioni</span></button>
+          <button class="app" type="button" data-label="Lettura"><span class="glyph"><svg class="icon"><use href="#i-book"/></svg></span><span class="label">Lettura</span></button>
+          <button class="app" type="button" data-label="Mappe"><span class="glyph"><svg class="icon"><use href="#i-pin"/></svg></span><span class="label">Mappe</span></button>
+          <button class="app" type="button" data-label="Meteo"><span class="glyph"><svg class="icon"><use href="#i-sun"/></svg></span><span class="label">Meteo</span></button>
+          <button class="app" type="button" data-label="Messaggi"><span class="glyph"><svg class="icon"><use href="#i-chat"/></svg></span><span class="label">Messaggi</span></button>
+          <button class="app" type="button" data-label="Musica"><span class="glyph"><svg class="icon"><use href="#i-music"/></svg></span><span class="label">Musica</span></button>
+          <button class="app" type="button" data-label="Negozio"><span class="glyph"><svg class="icon"><use href="#i-bag"/></svg></span><span class="label">Negozio</span></button>
+          <button class="app" type="button" data-label="Note"><span class="glyph"><svg class="icon"><use href="#i-notes"/></svg></span><span class="label">Note</span></button>
+          <button class="app" type="button" data-label="Orologio"><span class="glyph"><svg class="icon"><use href="#i-clock"/></svg></span><span class="label">Orologio</span></button>
+          <button class="app" type="button" data-label="Podcast"><span class="glyph"><svg class="icon"><use href="#i-podcast"/></svg></span><span class="label">Podcast</span></button>
+          <button class="app" type="button" data-label="Posta"><span class="glyph"><svg class="icon"><use href="#i-mail"/></svg></span><span class="label">Posta</span></button>
+          <button class="app" type="button" data-label="Registratore"><span class="glyph"><svg class="icon"><use href="#i-mic"/></svg></span><span class="label">Registratore</span></button>
+          <button class="app" type="button" data-label="Telefono"><span class="glyph"><svg class="icon"><use href="#i-phone"/></svg></span><span class="label">Telefono</span></button>
+        </div>
+
+        <div class="az" aria-hidden="true">
+          <span>A</span><span>B</span><span class="on">C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span><span>I</span><span>L</span><span>M</span><span>N</span><span>O</span><span>P</span><span>Q</span><span>R</span><span>S</span><span>T</span><span>U</span><span>V</span><span>Z</span>
+        </div>
+      </div>
+      <div class="toast" data-toast></div>
+    </div>
+    <figcaption>02 — Tutte le app</figcaption>
+  </figure>
+
+  <!-- ================= SETTINGS ================= -->
+  <figure class="device">
+    <div class="bezel">
+      <div class="screen settings" data-screen="settings">
+        <div class="punch"></div>
+        <div class="settings-head">
+          <button class="back" type="button" aria-label="Indietro"><svg class="icon"><use href="#i-back"/></svg></button>
+          <h2>Aspetto</h2>
+        </div>
+        <div class="settings-sub">tema · caratteri · griglia</div>
+
+        <div class="rows">
+          <div class="row">
+            <span class="name">Tema</span>
+            <div class="seg"><span class="on">Carta</span><span>Inchiostro</span></div>
+          </div>
+          <div class="row">
+            <span class="name">Carattere<span class="hint">Literata · serif da lettura</span></span>
+            <span class="aa">Aa <em>Aa</em></span>
+          </div>
+          <div class="row">
+            <span class="name">Dimensione testo</span>
+            <div class="slider" aria-hidden="true">
+              <span class="track"></span><span class="fill"></span><span class="knob"></span>
+            </div>
+          </div>
+          <div class="row">
+            <span class="name">Griglia della home</span>
+            <span class="value">3 × 3</span>
+          </div>
+          <div class="row">
+            <span class="name">Icone stilizzate</span>
+            <div class="switch on" role="switch" aria-checked="true"><i></i></div>
+          </div>
+          <div class="row">
+            <span class="name">Etichette sotto le icone</span>
+            <div class="switch on" role="switch" aria-checked="true"><i></i></div>
+          </div>
+          <div class="row">
+            <span class="name">Animazioni</span>
+            <div class="switch" role="switch" aria-checked="false"><i></i></div>
+          </div>
+        </div>
+
+        <div class="settings-foot">Minimal Launcher v0.1 · nessun tracciamento</div>
+      </div>
+      <div class="toast" data-toast></div>
+    </div>
+    <figcaption>03 — Aspetto</figcaption>
+  </figure>
+
+</main>
+
+<footer class="desk-foot">
+  Mockup statico: icone disegnate a mano in SVG (24×24, tratto 1.45) come riferimento per i VectorDrawable
+  dell'app reale. Clicca le icone per vedere lo stato premuto e il feedback; usa i pulsanti in alto per
+  confrontare il tema carta con il tema inchiostro (notte).
+</footer>
+
+<script>
+  (function(){
+    var body = document.body;
+    function setTheme(name){
+      body.classList.toggle('dark', name === 'dark');
+      document.querySelectorAll('[data-theme]').forEach(function(b){
+        b.classList.toggle('on', b.dataset.theme === name);
+      });
+    }
+    var wanted = new URLSearchParams(location.search).get('theme');
+    if (wanted === 'dark') setTheme('dark');
+    document.querySelectorAll('[data-theme]').forEach(function(btn){
+      btn.addEventListener('click', function(){ setTheme(btn.dataset.theme); });
+    });
+    document.addEventListener('click', function(e){
+      var app = e.target.closest('.app, .home-foot');
+      if(!app) return;
+      var phone = app.closest('.device');
+      var toast = phone && phone.querySelector('.toast');
+      if(!toast) return;
+      var label = app.dataset.label || app.textContent.trim();
+      toast.textContent = 'Apre · ' + label;
+      toast.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(function(){ toast.classList.remove('show'); }, 1200);
+    });
+  })();
+</script>
+</body>
+</html>

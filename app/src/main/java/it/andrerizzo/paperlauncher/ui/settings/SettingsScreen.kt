@@ -1,0 +1,228 @@
+package it.andrerizzo.paperlauncher.ui.settings
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import it.andrerizzo.paperlauncher.R
+import it.andrerizzo.paperlauncher.settings.Prefs
+import it.andrerizzo.paperlauncher.settings.THEME_INK
+import it.andrerizzo.paperlauncher.settings.THEME_PAPER
+import it.andrerizzo.paperlauncher.ui.CircleIconButton
+import it.andrerizzo.paperlauncher.ui.SettingRow
+import it.andrerizzo.paperlauncher.ui.theme.BookSerif
+import it.andrerizzo.paperlauncher.ui.theme.LocalPaper
+import it.andrerizzo.paperlauncher.ui.theme.PaperPalette
+
+@Composable
+fun SettingsScreen(prefs: Prefs, onBack: () -> Unit) {
+    val palette = LocalPaper.current
+    val scale = prefs.fontScale
+    val scroll = rememberScrollState()
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(scroll)
+            .padding(horizontal = 22.dp)
+    ) {
+        Spacer(Modifier.height(16.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            CircleIconButton(
+                iconRes = R.drawable.ic_back,
+                contentDescription = stringResource(R.string.back),
+                size = 30.dp,
+                iconSize = 15.dp,
+                onClick = onBack
+            )
+            Spacer(Modifier.width(12.dp))
+            Text(
+                text = stringResource(R.string.settings_title),
+                fontFamily = BookSerif,
+                fontSize = (21f * scale).sp,
+                color = palette.ink
+            )
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = stringResource(R.string.settings_subtitle),
+            fontFamily = BookSerif,
+            fontSize = 9.5.sp,
+            letterSpacing = 1.7.sp,
+            color = palette.inkFaint,
+            modifier = Modifier.padding(start = 42.dp)
+        )
+        Spacer(Modifier.height(16.dp))
+
+        SettingRow(title = stringResource(R.string.settings_theme)) {
+            Segmented(
+                options = listOf(
+                    stringResource(R.string.theme_paper),
+                    stringResource(R.string.theme_ink)
+                ),
+                selectedIndex = if (prefs.isDark) 1 else 0,
+                onSelect = { index -> prefs.setTheme(if (index == 0) THEME_PAPER else THEME_INK) }
+            )
+        }
+
+        SettingRow(
+            title = stringResource(R.string.settings_font_scale),
+            hint = stringResource(R.string.settings_font_scale_hint)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = "${(prefs.fontScale * 100).toInt()}%",
+                    fontFamily = BookSerif,
+                    fontSize = 11.sp,
+                    color = palette.inkSoft
+                )
+                Spacer(Modifier.width(8.dp))
+                Slider(
+                    value = prefs.fontScale,
+                    onValueChange = { prefs.setFontScale(it) },
+                    valueRange = Prefs.MIN_SCALE..Prefs.MAX_SCALE,
+                    modifier = Modifier.width(100.dp),
+                    colors = SliderDefaults.colors(
+                        thumbColor = palette.ink,
+                        activeTrackColor = palette.ink,
+                        inactiveTrackColor = palette.ruleStrong
+                    )
+                )
+            }
+        }
+
+        SettingRow(title = stringResource(R.string.settings_columns)) {
+            Segmented(
+                options = listOf("3 × 3", "4 × 4"),
+                selectedIndex = if (prefs.homeColumns == 4) 1 else 0,
+                onSelect = { index -> prefs.setHomeColumns(if (index == 0) 3 else 4) }
+            )
+        }
+
+        SettingRow(title = stringResource(R.string.settings_labels)) {
+            PaperSwitch(checked = prefs.showLabels, onCheckedChange = { prefs.setShowLabels(it) })
+        }
+
+        SettingRow(title = stringResource(R.string.settings_animations)) {
+            PaperSwitch(checked = prefs.animations, onCheckedChange = { prefs.setAnimations(it) })
+        }
+
+        SettingRow(title = stringResource(R.string.settings_hidden)) {
+            if (prefs.hidden.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.settings_hidden_none),
+                    fontFamily = BookSerif,
+                    fontSize = 11.5.sp,
+                    fontStyle = FontStyle.Italic,
+                    color = palette.inkFaint
+                )
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = prefs.hidden.size.toString(),
+                        fontFamily = BookSerif,
+                        fontSize = 11.5.sp,
+                        color = palette.inkSoft
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Text(
+                        text = stringResource(R.string.settings_hidden_restore),
+                        fontFamily = BookSerif,
+                        fontSize = 10.sp,
+                        letterSpacing = 0.8.sp,
+                        color = palette.ink,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .border(1.dp, palette.ruleStrong, RoundedCornerShape(50))
+                            .clickable { prefs.clearHidden() }
+                            .padding(horizontal = 10.dp, vertical = 5.dp)
+                    )
+                }
+            }
+        }
+
+        Spacer(Modifier.height(26.dp))
+        Text(
+            text = stringResource(R.string.settings_footer, stringResource(R.string.app_version)),
+            fontFamily = BookSerif,
+            fontSize = 10.sp,
+            letterSpacing = 0.6.sp,
+            color = palette.inkFaint,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 18.dp)
+        )
+    }
+}
+
+@Composable
+private fun Segmented(options: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit) {
+    val palette = LocalPaper.current
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .border(1.dp, palette.ruleStrong, RoundedCornerShape(50))
+            .padding(2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        options.forEachIndexed { index, label ->
+            val selected = index == selectedIndex
+            Text(
+                text = label,
+                fontFamily = BookSerif,
+                fontSize = 10.sp,
+                letterSpacing = 0.8.sp,
+                color = if (selected) palette.paper else palette.inkSoft,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(if (selected) palette.ink else Color.Transparent)
+                    .clickable { onSelect(index) }
+                    .padding(horizontal = 10.dp, vertical = 5.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun PaperSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    val palette = LocalPaper.current
+    Switch(
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        colors = SwitchDefaults.colors(
+            checkedThumbColor = palette.paper,
+            checkedTrackColor = palette.ink,
+            checkedBorderColor = palette.ink,
+            uncheckedThumbColor = palette.inkSoft,
+            uncheckedTrackColor = Color.Transparent,
+            uncheckedBorderColor = palette.ruleStrong
+        )
+    )
+}
