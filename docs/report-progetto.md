@@ -1,6 +1,6 @@
 # Report — launcher minimale "carta e inchiostro" per Galaxy S10+
 
-Data: 28/12/2026 · Stato: **proposta — nessun codice dell'app scritto, in attesa del tuo OK**
+Data: 28/12/2026 · Stato: **approvata e implementata — v0.1.0 pubblicata su GitHub** (vedi §11)
 
 ---
 
@@ -191,3 +191,33 @@ uso sul telefono per scovare difetti Samsung-specifici.
 - `preview/mockup-carta.png` e `preview/mockup-inchiostro.png` — anteprime statiche (generate con Firefox headless).
 - `docs/ricerca-github.md` — survey dei progetti GitHub con stack, SDK, licenze e link.
 - `docs/report-progetto.md` — questo documento.
+
+## 11. Stato al 28/12/2026 — approvato e implementato (v0.1.0)
+
+Decisioni prese dall'utente: licenza **GPL-3.0**, stack **Kotlin + Jetpack Compose**, nome
+**Paper Launcher** / package `it.andrerizzo.paperlauncher`, icone più grandi, repository e build su GitHub.
+
+Repository pubblico: https://github.com/andrewilly/paper-launcher
+
+Fatto:
+
+- Progetto Android completo (Fase 0-3): manifest launcher, tema, repository app, home, cassetto con
+  ricerca e indice A–Z, pannello Aspetto, dialog pressione lunga, icone VectorDrawable,
+  test unitari JVM (`AlphabetTest`, `IconMapTest`), workflow GitHub Actions che compila e pubblica gli APK.
+- **Icone ingrandite**: home cerchio 64 dp / icona 32 dp (prima 54/26), cassetto cerchio 48 dp /
+  icona 28 dp (prima 42/23). Stessi valori nel mockup e nell'app.
+- **CI GitHub**: https://github.com/andrewilly/paper-launcher/actions — verde al commit `0a86f94`
+  (test + debug + release).
+
+Scostamenti rispetto alla proposta, decisi in fase di implementazione:
+
+- Preferenze con **SharedPreferences** invece di DataStore: zero dipendenze in più, stesso risultato.
+- Carattere: `FontFamily.Serif` di sistema (Noto Serif su Android 12) invece di Literata inclusa nel
+  pacchetto: nessun file font binario da distribuire, resa coerente col sistema.
+- Release senza minify: APK più leggero non è un obiettivo per un launcher personale, R8 attivabile in seguito.
+- APK pronto per installare: quello **debug** firmato dalla chiave di CI; la release resta non firmata.
+
+Prossimi passi (dopo installazione sul telefono): verifica sul campo su One UI 4.1 (tasto Home,
+scelta launcher predefinito, gesture One UI), mappa icone basata su `adb shell pm list packages`,
+eventuale profilo "lettura" e long-press "app info".
+
