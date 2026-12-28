@@ -8,30 +8,49 @@ funziona da Android 8 (API 26).
 
 Licenza **GPL-3.0** (`LICENSE`). Nessuna rete, nessun permesso runtime, nessun tracker.
 
-## Cosa fa (v0.1.0)
+## Cosa fa (v0.2.0)
 
 - **Home predefinita**: intent-filter `HOME` + `MAIN` + `DEFAULT` + `LAUNCHER`, `singleTask`.
-  Alla prima pressione del tasto Home Android chiede di scegliere Paper Launcher.
 - **Home**: data in maiuscoletto e orologio serif; griglia 3×3 o 4×4; fino a 9 app preferite
   (di default le prime 6 in ordine alfabetico); riga "Tutte le app" in basso.
+- **Tocco sull'orologio** → apre le sveglie del clock di sistema (`AlarmClock.ACTION_SHOW_ALARMS`,
+  fallback su Samsung Clock / Google Orologio). **Tocco sulla data** → apre il calendario di sistema
+  (`CATEGORY_APP_CALENDAR`, fallback su Samsung Calendar / Google Calendar).
+- **Pressione lunga su orologio o data** → apre Aspetto.
 - **Tutte le app**: ricerca istantanea, griglia 4 colonne, indice A–Z sul bordo destro
   (tocco = scorri alla lettera), contatore, tasto Aspetto in alto a destra.
-- **Pressione lunga su un'app**: Apri · Fissa in home / Rimuovi dalla home · Nascondi.
-- **Pressione lunga su orologio/data**: apre Aspetto.
+- **Pressione lunga su un'app**: Apri · Sposta a sinistra / Sposta a destra (se fissata in home) ·
+  Fissa in home / Rimuovi dalla home · Nascondi.
 - **Aspetto**: tema Carta / Inchiostro (notte), dimensione testo, colonne della home,
-  etichette sotto le icone, animazioni (indice A–Z), app nascoste con ripristino.
+  etichette sotto le icone, animazioni (indice A–Z), app nascoste con ripristino,
+  e voce **Launcher predefinito → Apri** che porta alla schermata di sistema per scegliere l'app Home.
 - **Icone**: 20 icone line-art proprietarie (VectorDrawable 24×24, tratto 1.45) mappate su 45 package
   Samsung/Google/comuni (`IconMap.kt`). Per tutte le altre app: icona di sistema in scala di grigi,
   oppure l'iniziale del nome se il sistema non la fornisce.
 
+## Come impostare Paper Launcher come launcher predefinito
+
+Android non lascia che un'app si dichiari da sola predefinita: la scelta la fa l'utente.
+Tre strade, tutte equivalenti:
+
+1. **Dall'app** (v0.2.0): cassetto → icona slider in alto a destra → **Aspetto** → riga
+   **Launcher predefinito** → **Apri**. Si apre la schermata di sistema: scegli **Paper Launcher**.
+2. **Dai tasti**: premi il tasto **Home** → Android chiede "Completa azione usando" →
+   scegli **Paper Launcher** → **Sempre**.
+3. **Dalle impostazioni Samsung (One UI 4.1)**: Impostazioni → **App** → **Scegli app predefinite** →
+   **App Home** (o **Home screen**) → **Paper Launcher**.
+
+Per tornare indietro: stessa schermata → scegli l'altro launcher (es. "One UI Home").
+Se dopo l'installazione il tasto Home apre ancora One UI, manca solo questo passaggio.
+
 ## Installazione sul Galaxy S10+
 
 1. Apri [Actions](https://github.com/andrewilly/paper-launcher/actions) → ultimo run verde →
-   artifact `paper-launcher-debug`, oppure scarica l'APK dalla [Release v0.1.0](../../releases).
+   artifact `paper-launcher-debug`, oppure scarica l'APK dalla Release più recente.
 2. Collega il telefono e installa:
    `adb install -r app-debug.apk` — oppure copia l'APK sul telefono e aprilo
    (consenti "Installa da origini sconosciute").
-3. Premi il tasto Home → Android chiede il launcher predefinito → scegli **Paper Launcher**.
+3. Scegli Paper Launcher come home predefinita (vedi sezione sopra).
 
 L'APK debug è firmato con la chiave di debug di CI: perfetto per l'uso personale, non per la
 distribuzione. La release è prodotta senza firma (`app-release-unsigned.apk`).
@@ -63,9 +82,11 @@ compila debug e release e pubblica due artifact (`paper-launcher-debug`,
   - `ui/Components.kt` — tessera app, icone, riga impostazioni
   - `ui/theme/PaperTheme.kt` — palette Carta/Inchiostro, serif
   - `data/AppRepository.kt` — elenco app da PackageManager, cache icone
+  - `data/PinnedOrder.kt` — spostamento/toggle ordinato delle app fissate (testate)
   - `data/Alphabet.kt` — funzioni pure per sezioni e ricerca (testate)
   - `icons/IconMap.kt` — package → icona line-art
   - `settings/Prefs.kt` — preferenze locali (SharedPreferences)
+  - `ui/SystemIntents.kt` — intent di sistema: avvio app, sveglie, calendario, impostazioni Home
 - `app/src/main/res/drawable/ic_*.xml` — 22 VectorDrawable (20 icone app + ricerca + indietro)
 - `tools/svg_to_drawable.py` — converte lo sprite del mockup in VectorDrawable
 - `preview/` — mockup HTML interattivo e anteprime PNG

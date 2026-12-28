@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import it.andrerizzo.paperlauncher.data.PinnedOrder
 
 const val THEME_PAPER = "paper"
 const val THEME_INK = "ink"
@@ -34,7 +35,8 @@ class Prefs(context: Context) {
     var hidden by mutableStateOf(sp.getStringSet(KEY_HIDDEN, emptySet()).orEmpty().toSet())
         private set
 
-    var pinned by mutableStateOf(sp.getStringSet(KEY_PINNED, emptySet()).orEmpty().toSet())
+    /** App fissate in home, in ordine di posizione (indice 0 = prima tessera). */
+    var pinned by mutableStateOf(loadPinned())
         private set
 
     val isDark: Boolean get() = theme == THEME_INK
@@ -67,8 +69,33 @@ class Prefs(context: Context) {
     }
 
     fun togglePinned(packageName: String) {
-        pinned = if (packageName in pinned) pinned - packageName else pinned + packageName
-        sp.edit().putStringSet(KEY_PINNED, pinned).apply()
+        pinned = PinnedOrder.withToggle(pinned, packageName)
+        persistPinned(pinned)
+    }
+
+    /** Sposta un'app fissata di una posizione: delta negativo a sinistra, positivo a destra. */
+    fun movePinned(packageName: String, delta: Int) {
+        val moved = PinnedOrder.move(pinned, packageName, delta)
+        if (moved != pinned) {
+            pinned = moved
+            persistPinned(moved)
+        }
+    }
+
+    private fun loadPinned(): List<String> {
+        val stored = sp.getString(KEY_PINNED_ORDER, null)
+        if (stored != null) {
+            return stored.split(PIN_SEPARATOR).filter { it.isNotBlank() }
+        }
+        // Migrazione dalla v0.1.0, che salvava le fissate in un StringSet senza ordine.
+        return sp.getStringSet(KEY_PINNED_LEGACY, emptySet()).orEmpty().sorted()
+    }
+
+    private fun persistPinned(value: List<String>) {
+        sp.edit()
+            .putString(KEY_PINNED_ORDER, value.joinToString(PIN_SEPARATOR))
+            .remove(KEY_PINNED_LEGACY)
+            .apply()
     }
 
     fun toggleHidden(packageName: String) {
@@ -91,6 +118,8 @@ class Prefs(context: Context) {
         private const val KEY_LABELS = "show_labels"
         private const val KEY_ANIMATIONS = "animations"
         private const val KEY_HIDDEN = "hidden_apps"
-        private const val KEY_PINNED = "pinned_apps"
+        private const val KEY_PINNED_ORDER = "pinned_order"
+        private const val KEY_PINNED_LEGACY = "pinned_apps"
+        private const val PIN_SEPARATOR = ","
     }
 }

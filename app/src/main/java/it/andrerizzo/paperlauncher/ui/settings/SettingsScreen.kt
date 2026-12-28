@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
@@ -36,6 +37,7 @@ import it.andrerizzo.paperlauncher.settings.THEME_INK
 import it.andrerizzo.paperlauncher.settings.THEME_PAPER
 import it.andrerizzo.paperlauncher.ui.CircleIconButton
 import it.andrerizzo.paperlauncher.ui.SettingRow
+import it.andrerizzo.paperlauncher.ui.openHomeSettings
 import it.andrerizzo.paperlauncher.ui.theme.BookSerif
 import it.andrerizzo.paperlauncher.ui.theme.LocalPaper
 import it.andrerizzo.paperlauncher.ui.theme.PaperPalette
@@ -45,6 +47,7 @@ fun SettingsScreen(prefs: Prefs, onBack: () -> Unit) {
     val palette = LocalPaper.current
     val scale = prefs.fontScale
     val scroll = rememberScrollState()
+    val context = LocalContext.current
 
     Column(
         modifier = Modifier
@@ -122,6 +125,24 @@ fun SettingsScreen(prefs: Prefs, onBack: () -> Unit) {
                 options = listOf("3 × 3", "4 × 4"),
                 selectedIndex = if (prefs.homeColumns == 4) 1 else 0,
                 onSelect = { index -> prefs.updateHomeColumns(if (index == 0) 3 else 4) }
+            )
+        }
+
+        SettingRow(
+            title = stringResource(R.string.settings_default_launcher),
+            hint = stringResource(R.string.settings_default_launcher_hint)
+        ) {
+            Text(
+                text = stringResource(R.string.action_open),
+                fontFamily = BookSerif,
+                fontSize = 10.sp,
+                letterSpacing = 0.8.sp,
+                color = palette.ink,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .border(1.dp, palette.ruleStrong, RoundedCornerShape(50))
+                    .clickable { openHomeSettings(context) }
+                    .padding(horizontal = 10.dp, vertical = 5.dp)
             )
         }
 

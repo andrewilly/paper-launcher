@@ -51,6 +51,8 @@ fun HomeScreen(
     repository: AppRepository,
     onOpenDrawer: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenClock: () -> Unit,
+    onOpenCalendar: () -> Unit,
     onLaunch: (AppEntry) -> Unit,
     onLongPress: (AppEntry) -> Unit
 ) {
@@ -73,7 +75,10 @@ fun HomeScreen(
         if (prefs.pinned.isEmpty()) {
             apps.take(6)
         } else {
-            apps.filter { it.packageName in prefs.pinned }.take(9).ifEmpty { apps.take(6) }
+            apps.filter { it.packageName in prefs.pinned }
+                .sortedBy { prefs.pinned.indexOf(it.packageName) }
+                .take(9)
+                .ifEmpty { apps.take(6) }
         }
     }
 
@@ -85,21 +90,20 @@ fun HomeScreen(
     ) {
         Spacer(Modifier.height(36.dp))
 
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.combinedClickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = {},
-                onLongClick = onOpenSettings
-            )
-        ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = dateText,
                 fontFamily = BookSerif,
                 fontSize = (11.5f * scale).sp,
                 letterSpacing = 2.2.sp,
-                color = palette.inkSoft
+                color = palette.inkSoft,
+                modifier = Modifier.combinedClickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClickLabel = stringResource(R.string.action_open_calendar),
+                    onClick = onOpenCalendar,
+                    onLongClick = onOpenSettings
+                )
             )
             Spacer(Modifier.height(8.dp))
             Text(
@@ -107,7 +111,14 @@ fun HomeScreen(
                 fontFamily = BookSerif,
                 fontSize = (62f * scale).sp,
                 lineHeight = (62f * scale).sp,
-                color = palette.ink
+                color = palette.ink,
+                modifier = Modifier.combinedClickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClickLabel = stringResource(R.string.action_open_alarms),
+                    onClick = onOpenClock,
+                    onLongClick = onOpenSettings
+                )
             )
         }
 

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Paper Launcher</string>
-    <string name="app_version">0.1.0</string>
+    <string name="app_version">0.2.0</string>
 
     <string name="all_apps">Tutte le app</string>
     <string name="search_hint">Cerca un\'app…</string>
@@ -25,6 +25,13 @@
     <string name="action_pin">Fissa in home</string>
     <string name="action_unpin">Rimuovi dalla home</string>
     <string name="action_hide">Nascondi</string>
+    <string name="action_move_left">Sposta a sinistra</string>
+    <string name="action_move_right">Sposta a destra</string>
+    <string name="action_open_alarms">Apri Sveglie</string>
+    <string name="action_open_calendar">Apri Calendario</string>
+
+    <string name="settings_default_launcher">Launcher predefinito</string>
+    <string name="settings_default_launcher_hint">scegli Paper Launcher come app Home</string>
 
     <string name="back">Indietro</string>
     <string name="launcher_icon">Icona di Paper Launcher</string>

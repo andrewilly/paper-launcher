@@ -100,6 +100,8 @@ fun LauncherRoot(prefs: Prefs) {
                 repository = repository,
                 onOpenDrawer = { screen = LauncherScreen.DRAWER },
                 onOpenSettings = { screen = LauncherScreen.SETTINGS },
+                onOpenClock = { openAlarms(context) },
+                onOpenCalendar = { openCalendar(context) },
                 onLaunch = { launchApp(context, it) },
                 onLongPress = { actionTarget = it }
             )
@@ -121,9 +123,20 @@ fun LauncherRoot(prefs: Prefs) {
     }
 
     actionTarget?.let { target ->
+        val pinnedIndex = prefs.pinned.indexOf(target.packageName)
         AppActionDialog(
             entry = target,
-            pinned = target.packageName in prefs.pinned,
+            pinned = pinnedIndex >= 0,
+            canMoveLeft = pinnedIndex > 0,
+            canMoveRight = pinnedIndex in 0 until prefs.pinned.lastIndex,
+            onMoveLeft = {
+                prefs.movePinned(target.packageName, -1)
+                actionTarget = null
+            },
+            onMoveRight = {
+                prefs.movePinned(target.packageName, 1)
+                actionTarget = null
+            },
             onDismiss = { actionTarget = null },
             onOpen = {
                 actionTarget = null
@@ -145,6 +158,10 @@ fun LauncherRoot(prefs: Prefs) {
 private fun AppActionDialog(
     entry: AppEntry,
     pinned: Boolean,
+    canMoveLeft: Boolean,
+    canMoveRight: Boolean,
+    onMoveLeft: () -> Unit,
+    onMoveRight: () -> Unit,
     onDismiss: () -> Unit,
     onOpen: () -> Unit,
     onTogglePin: () -> Unit,
@@ -190,6 +207,20 @@ private fun AppActionDialog(
                 palette = palette,
                 onClick = onOpen
             )
+            if (pinned && canMoveLeft) {
+                DialogAction(
+                    label = stringResource(R.string.action_move_left),
+                    palette = palette,
+                    onClick = onMoveLeft
+                )
+            }
+            if (pinned && canMoveRight) {
+                DialogAction(
+                    label = stringResource(R.string.action_move_right),
+                    palette = palette,
+                    onClick = onMoveRight
+                )
+            }
             DialogAction(
                 label = stringResource(if (pinned) R.string.action_unpin else R.string.action_pin),
                 palette = palette,
@@ -219,14 +250,3 @@ private fun DialogAction(label: String, palette: PaperPalette, onClick: () -> Un
     )
 }
 
-private fun launchApp(context: Context, entry: AppEntry) {
-    val intent = Intent(Intent.ACTION_MAIN)
-        .addCategory(Intent.CATEGORY_LAUNCHER)
-        .setComponent(entry.component)
-        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
-    try {
-        context.startActivity(intent)
-    } catch (t: Throwable) {
-        // App disinstallata o non avviabile: l'elenco si aggiorna al prossimo evento di pacchetto.
-    }
-}

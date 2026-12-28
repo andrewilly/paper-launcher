@@ -221,3 +221,17 @@ Prossimi passi (dopo installazione sul telefono): verifica sul campo su One UI 4
 scelta launcher predefinito, gesture One UI), mappa icone basata su `adb shell pm list packages`,
 eventuale profilo "lettura" e long-press "app info".
 
+## 12. Aggiornamento v0.2.0 — 28/12/2026
+
+Richieste dell'utente successive alla v0.1.0:
+
+- **Riordino delle app fissate in home**: le app fissate ora si salvano come lista ordinata
+  (`pinned_order`, con migrazione automatica dal vecchio StringSet). Pressione lunga su un'app fissata →
+  "Sposta a sinistra" / "Sposta a destra". La prima e l'ultima posizione mostrano solo il verso utile.
+- **Tocco sull'orologio** → sveglie del clock di sistema (`AlarmClock.ACTION_SHOW_ALARMS`,
+  poi Samsung Clock, Google Orologio); **tocco sulla data** → calendario (`CATEGORY_APP_CALENDAR`,
+  poi Samsung Calendar, Google Calendar). Pressione lunga su entrambi → Aspetto.
+- **Launcher predefinito**: nuova riga in Aspetto che apre `Settings.ACTION_HOME_SETTINGS`
+  (fallback su gestione app predefinite e su Impostazioni). Le istruzioni manuali sono nel README.
+- Test unitari aggiunti: `PinnedOrderTest` (toggle, spostamenti, bordi).
+
