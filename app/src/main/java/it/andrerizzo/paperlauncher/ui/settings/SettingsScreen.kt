@@ -87,7 +87,7 @@ fun SettingsScreen(prefs: Prefs, onBack: () -> Unit) {
                     stringResource(R.string.theme_ink)
                 ),
                 selectedIndex = if (prefs.isDark) 1 else 0,
-                onSelect = { index -> prefs.setTheme(if (index == 0) THEME_PAPER else THEME_INK) }
+                onSelect = { index -> prefs.updateTheme(if (index == 0) THEME_PAPER else THEME_INK) }
             )
         }
 
@@ -105,7 +105,7 @@ fun SettingsScreen(prefs: Prefs, onBack: () -> Unit) {
                 Spacer(Modifier.width(8.dp))
                 Slider(
                     value = prefs.fontScale,
-                    onValueChange = { prefs.setFontScale(it) },
+                    onValueChange = { prefs.updateFontScale(it) },
                     valueRange = Prefs.MIN_SCALE..Prefs.MAX_SCALE,
                     modifier = Modifier.width(100.dp),
                     colors = SliderDefaults.colors(
@@ -121,16 +121,16 @@ fun SettingsScreen(prefs: Prefs, onBack: () -> Unit) {
             Segmented(
                 options = listOf("3 × 3", "4 × 4"),
                 selectedIndex = if (prefs.homeColumns == 4) 1 else 0,
-                onSelect = { index -> prefs.setHomeColumns(if (index == 0) 3 else 4) }
+                onSelect = { index -> prefs.updateHomeColumns(if (index == 0) 3 else 4) }
             )
         }
 
         SettingRow(title = stringResource(R.string.settings_labels)) {
-            PaperSwitch(checked = prefs.showLabels, onCheckedChange = { prefs.setShowLabels(it) })
+            PaperSwitch(checked = prefs.showLabels, onCheckedChange = { prefs.updateShowLabels(it) })
         }
 
         SettingRow(title = stringResource(R.string.settings_animations)) {
-            PaperSwitch(checked = prefs.animations, onCheckedChange = { prefs.setAnimations(it) })
+            PaperSwitch(checked = prefs.animations, onCheckedChange = { prefs.updateAnimations(it) })
         }
 
         SettingRow(title = stringResource(R.string.settings_hidden)) {

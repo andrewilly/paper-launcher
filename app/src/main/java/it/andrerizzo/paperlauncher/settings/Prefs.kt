@@ -39,29 +39,29 @@ class Prefs(context: Context) {
 
     val isDark: Boolean get() = theme == THEME_INK
 
-    fun setTheme(value: String) {
+    fun updateTheme(value: String) {
         theme = value
         sp.edit().putString(KEY_THEME, value).apply()
     }
 
-    fun setFontScale(value: Float) {
+    fun updateFontScale(value: Float) {
         val clamped = value.coerceIn(MIN_SCALE, MAX_SCALE)
         fontScale = clamped
         sp.edit().putFloat(KEY_FONT, clamped).apply()
     }
 
-    fun setHomeColumns(value: Int) {
+    fun updateHomeColumns(value: Int) {
         val clamped = value.coerceIn(3, 4)
         homeColumns = clamped
         sp.edit().putInt(KEY_COLUMNS, clamped).apply()
     }
 
-    fun setShowLabels(value: Boolean) {
+    fun updateShowLabels(value: Boolean) {
         showLabels = value
         sp.edit().putBoolean(KEY_LABELS, value).apply()
     }
 
-    fun setAnimations(value: Boolean) {
+    fun updateAnimations(value: Boolean) {
         animations = value
         sp.edit().putBoolean(KEY_ANIMATIONS, value).apply()
     }
