@@ -46,6 +46,7 @@ import it.andrerizzo.paperlauncher.ui.settings.SettingsScreen
 import it.andrerizzo.paperlauncher.ui.theme.BookSerif
 import it.andrerizzo.paperlauncher.ui.theme.LocalPaper
 import it.andrerizzo.paperlauncher.ui.theme.PaperPalette
+import it.andrerizzo.paperlauncher.wallpaper.SystemWallpaper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -65,6 +66,17 @@ fun LauncherRoot(prefs: Prefs) {
 
     LaunchedEffect(hidden) {
         appsState.value = withContext(Dispatchers.Default) { repository.loadApps(hidden) }
+    }
+
+    // Sfondo di sistema color carta: applicato o ripristinato quando cambia l'opzione o il tema.
+    LaunchedEffect(prefs.paperWallpaper, prefs.theme) {
+        withContext(Dispatchers.IO) {
+            if (prefs.paperWallpaper) {
+                SystemWallpaper.applyPaper(context, prefs.isDark)
+            } else {
+                SystemWallpaper.restorePrevious(context)
+            }
+        }
     }
 
     DisposableEffect(Unit) {

@@ -235,3 +235,19 @@ Richieste dell'utente successive alla v0.1.0:
   (fallback su gestione app predefinite e su Impostazioni). Le istruzioni manuali sono nel README.
 - Test unitari aggiunti: `PinnedOrderTest` (toggle, spostamenti, bordi).
 
+## 13. Aggiornamento v0.3.0 — 28/12/2026
+
+- **Sfondo di sistema color carta**: nuova opzione in Aspetto → "Sfondo di sistema".
+  `SystemWallpaper` salva lo sfondo attuale in `filesDir/wallpaper_backup.jpg` (se non già salvato),
+  imposta un bitmap 64×64 del colore carta sul display di sistema (`WallpaperManager.setBitmap`,
+  `FLAG_SYSTEM`) e lo ripristina disattivando l'opzione. Permesso normale `SET_WALLPAPER` aggiunto al
+  manifest. Si riapplica al cambio tema; non tocca la schermata di blocco.
+- **Aggiornamento senza disinstallare**: causa dell'errore era la firma debug diversa a ogni run di
+  CI (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`). Risolto con un keystore PKCS12 RSA 2048 stabile
+  (alias `paperlauncher`, validità 10000 giorni, generato con OpenSSL e custodito in
+  `~/Documents/Projects/paper-launcher-signing/` fuori dal repo) caricato nei GitHub Secrets.
+  Il workflow decodifica il keystore, esporta le variabili a Gradle per `signingConfigs.release`,
+  verifica la firma con `apksigner --print-certs` e, sui tag `v*`, pubblica la release con
+  `softprops/action-gh-release`. Gli APK release rinominati `paper-launcher-<versione>.apk`.
+- `SystemWallpaperTest` aggiunto; versione 0.3.0 (versionCode 3).
+

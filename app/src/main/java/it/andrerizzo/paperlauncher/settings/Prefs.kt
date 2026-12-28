@@ -32,6 +32,10 @@ class Prefs(context: Context) {
     var animations by mutableStateOf(sp.getBoolean(KEY_ANIMATIONS, true))
         private set
 
+    /** Se true, lo sfondo di sistema e' tinto del colore carta. */
+    var paperWallpaper by mutableStateOf(sp.getBoolean(KEY_PAPER_WALLPAPER, false))
+        private set
+
     var hidden by mutableStateOf(sp.getStringSet(KEY_HIDDEN, emptySet()).orEmpty().toSet())
         private set
 
@@ -66,6 +70,11 @@ class Prefs(context: Context) {
     fun updateAnimations(value: Boolean) {
         animations = value
         sp.edit().putBoolean(KEY_ANIMATIONS, value).apply()
+    }
+
+    fun updatePaperWallpaper(value: Boolean) {
+        paperWallpaper = value
+        sp.edit().putBoolean(KEY_PAPER_WALLPAPER, value).apply()
     }
 
     fun togglePinned(packageName: String) {
@@ -117,6 +126,7 @@ class Prefs(context: Context) {
         private const val KEY_COLUMNS = "home_columns"
         private const val KEY_LABELS = "show_labels"
         private const val KEY_ANIMATIONS = "animations"
+        private const val KEY_PAPER_WALLPAPER = "paper_wallpaper"
         private const val KEY_HIDDEN = "hidden_apps"
         private const val KEY_PINNED_ORDER = "pinned_order"
         private const val KEY_PINNED_LEGACY = "pinned_apps"

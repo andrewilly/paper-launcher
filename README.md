@@ -8,7 +8,7 @@ funziona da Android 8 (API 26).
 
 Licenza **GPL-3.0** (`LICENSE`). Nessuna rete, nessun permesso runtime, nessun tracker.
 
-## Cosa fa (v0.2.0)
+## Cosa fa (v0.3.0)
 
 - **Home predefinita**: intent-filter `HOME` + `MAIN` + `DEFAULT` + `LAUNCHER`, `singleTask`.
 - **Home**: data in maiuscoletto e orologio serif; griglia 3×3 o 4×4; fino a 9 app preferite
@@ -21,7 +21,9 @@ Licenza **GPL-3.0** (`LICENSE`). Nessuna rete, nessun permesso runtime, nessun t
   (tocco = scorri alla lettera), contatore, tasto Aspetto in alto a destra.
 - **Pressione lunga su un'app**: Apri · Sposta a sinistra / Sposta a destra (se fissata in home) ·
   Fissa in home / Rimuovi dalla home · Nascondi.
-- **Aspetto**: tema Carta / Inchiostro (notte), dimensione testo, colonne della home,
+- **Aspetto**: tema Carta / Inchiostro (notte), **Sfondo di sistema** (tinge di carta lo sfondo
+  di sistema, così la panoramica Samsung non mostra più il vecchio sfondo; disattivando ripristina
+  quello salvato prima), dimensione testo, colonne della home,
   etichette sotto le icone, animazioni (indice A–Z), app nascoste con ripristino,
   e voce **Launcher predefinito → Apri** che porta alla schermata di sistema per scegliere l'app Home.
 - **Icone**: 20 icone line-art proprietarie (VectorDrawable 24×24, tratto 1.45) mappate su 45 package
@@ -45,15 +47,33 @@ Se dopo l'installazione il tasto Home apre ancora One UI, manca solo questo pass
 
 ## Installazione sul Galaxy S10+
 
-1. Apri [Actions](https://github.com/andrewilly/paper-launcher/actions) → ultimo run verde →
-   artifact `paper-launcher-debug`, oppure scarica l'APK dalla Release più recente.
-2. Collega il telefono e installa:
-   `adb install -r app-debug.apk` — oppure copia l'APK sul telefono e aprilo
-   (consenti "Installa da origini sconosciute").
+1. Scarica `paper-launcher-<versione>.apk` dall'ultima
+   [Release](https://github.com/andrewilly/paper-launcher/releases) (APK **firmato**), oppure
+   prendi l'artifact `paper-launcher-release` dall'ultimo run verde di
+   [Actions](https://github.com/andrewilly/paper-launcher/actions).
+2. Copia l'APK sul telefono e aprilo (consenti "Installa da origini sconosciute"), oppure
+   `adb install -r paper-launcher-<versione>.apk`.
 3. Scegli Paper Launcher come home predefinita (vedi sezione sopra).
 
-L'APK debug è firmato con la chiave di debug di CI: perfetto per l'uso personale, non per la
-distribuzione. La release è prodotta senza firma (`app-release-unsigned.apk`).
+L'APK debug (`paper-launcher-debug`, firmato dalla chiave debug di CI) serve solo per una
+prova pulita: ha una firma diversa dalla release e non si aggiorna sopra di essa.
+
+## Aggiornamenti (perché prima dava errore e come è risolto)
+
+Fino alla v0.2.0 l'APK era firmato con la chiave debug generata al volo a ogni run di CI:
+due build avevano firme diverse, quindi Android rifiutava l'installazione sopra la versione
+precedente (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`, "App non installata").
+
+Dalla v0.3.0 la release è firmata con una chiave stabile del progetto, custodita nei GitHub
+Secrets del repository (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`):
+
+- la release `paper-launcher-<versione>.apk` si installa sopra la precedente senza disinstallare;
+- un push del tag `v*` compila, firma, verifica la firma con `apksigner` e pubblica la release
+  con l'APK allegato: nessun passaggio manuale;
+- passaggio una tantum: se sul telefono c'è la v0.2.0 (o precedente, firmata debug), disinstallala
+  una volta e installa la v0.3.0 release; da lì in avanti gli aggiornamenti sono automatici.
+
+Backup della chiave (fuori dal repo, non condividerla): `~/Documents/Projects/paper-launcher-signing/`.
 
 ## Build locale
 
@@ -87,6 +107,7 @@ compila debug e release e pubblica due artifact (`paper-launcher-debug`,
   - `icons/IconMap.kt` — package → icona line-art
   - `settings/Prefs.kt` — preferenze locali (SharedPreferences)
   - `ui/SystemIntents.kt` — intent di sistema: avvio app, sveglie, calendario, impostazioni Home
+  - `wallpaper/SystemWallpaper.kt` — sfondo di sistema color carta con backup/ripristino
 - `app/src/main/res/drawable/ic_*.xml` — 22 VectorDrawable (20 icone app + ricerca + indietro)
 - `tools/svg_to_drawable.py` — converte lo sprite del mockup in VectorDrawable
 - `preview/` — mockup HTML interattivo e anteprime PNG

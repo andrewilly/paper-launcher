@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Paper Launcher</string>
-    <string name="app_version">0.2.0</string>
+    <string name="app_version">0.3.0</string>
 
     <string name="all_apps">Tutte le app</string>
     <string name="search_hint">Cerca un\'app…</string>
@@ -11,6 +11,8 @@
     <string name="settings_theme">Tema</string>
     <string name="theme_paper">Carta</string>
     <string name="theme_ink">Inchiostro</string>
+    <string name="settings_wallpaper">Sfondo di sistema</string>
+    <string name="settings_wallpaper_hint">colore carta anche dietro i recenti Samsung</string>
     <string name="settings_font_scale">Dimensione testo</string>
     <string name="settings_font_scale_hint">serif di sistema</string>
     <string name="settings_columns">Griglia della home</string>

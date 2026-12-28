@@ -95,6 +95,16 @@ fun SettingsScreen(prefs: Prefs, onBack: () -> Unit) {
         }
 
         SettingRow(
+            title = stringResource(R.string.settings_wallpaper),
+            hint = stringResource(R.string.settings_wallpaper_hint)
+        ) {
+            PaperSwitch(
+                checked = prefs.paperWallpaper,
+                onCheckedChange = { prefs.updatePaperWallpaper(it) }
+            )
+        }
+
+        SettingRow(
             title = stringResource(R.string.settings_font_scale),
             hint = stringResource(R.string.settings_font_scale_hint)
         ) {
