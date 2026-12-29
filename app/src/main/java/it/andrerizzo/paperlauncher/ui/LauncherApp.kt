@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.core.content.ContextCompat
 import it.andrerizzo.paperlauncher.R
+import it.andrerizzo.paperlauncher.admin.ScreenLock
 import it.andrerizzo.paperlauncher.data.AppEntry
 import it.andrerizzo.paperlauncher.data.AppRepository
 import it.andrerizzo.paperlauncher.settings.Prefs
@@ -114,6 +115,13 @@ fun LauncherRoot(prefs: Prefs) {
                 onOpenSettings = { screen = LauncherScreen.SETTINGS },
                 onOpenClock = { openAlarms(context) },
                 onOpenCalendar = { openCalendar(context) },
+                onDoubleTapEmpty = {
+                    if (prefs.doubleTapLock) {
+                        if (!ScreenLock.lockNow(context)) {
+                            ScreenLock.requestAdmin(context)
+                        }
+                    }
+                },
                 onLaunch = { launchApp(context, it) },
                 onLongPress = { actionTarget = it }
             )

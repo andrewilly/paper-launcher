@@ -21,6 +21,10 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,7 +35,10 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import it.andrerizzo.paperlauncher.R
+import it.andrerizzo.paperlauncher.admin.ScreenLock
 import it.andrerizzo.paperlauncher.settings.Prefs
 import it.andrerizzo.paperlauncher.settings.THEME_INK
 import it.andrerizzo.paperlauncher.settings.THEME_PAPER
@@ -48,6 +55,11 @@ fun SettingsScreen(prefs: Prefs, onBack: () -> Unit) {
     val scale = prefs.fontScale
     val scroll = rememberScrollState()
     val context = LocalContext.current
+
+    var adminActive by remember { mutableStateOf(ScreenLock.isAdminActive(context)) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        adminActive = ScreenLock.isAdminActive(context)
+    }
 
     Column(
         modifier = Modifier
@@ -142,18 +154,51 @@ fun SettingsScreen(prefs: Prefs, onBack: () -> Unit) {
             title = stringResource(R.string.settings_default_launcher),
             hint = stringResource(R.string.settings_default_launcher_hint)
         ) {
-            Text(
-                text = stringResource(R.string.action_open),
-                fontFamily = BookSerif,
-                fontSize = 10.sp,
-                letterSpacing = 0.8.sp,
-                color = palette.ink,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(50))
-                    .border(1.dp, palette.ruleStrong, RoundedCornerShape(50))
-                    .clickable { openHomeSettings(context) }
-                    .padding(horizontal = 10.dp, vertical = 5.dp)
+            PillButton(label = stringResource(R.string.action_open)) { openHomeSettings(context) }
+        }
+
+        SettingRow(
+            title = stringResource(R.string.settings_double_tap_lock),
+            hint = stringResource(R.string.settings_double_tap_lock_hint)
+        ) {
+            PaperSwitch(
+                checked = prefs.doubleTapLock,
+                onCheckedChange = { enabled ->
+                    prefs.updateDoubleTapLock(enabled)
+                    if (enabled && !ScreenLock.isAdminActive(context)) {
+                        ScreenLock.requestAdmin(context)
+                    }
+                }
             )
+        }
+
+        SettingRow(
+            title = stringResource(R.string.settings_admin),
+            hint = stringResource(R.string.settings_admin_hint)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(
+                        if (adminActive) R.string.settings_admin_active else R.string.settings_admin_inactive
+                    ),
+                    fontFamily = BookSerif,
+                    fontSize = 10.5.sp,
+                    color = if (adminActive) palette.inkSoft else palette.inkFaint
+                )
+                Spacer(Modifier.width(10.dp))
+                PillButton(
+                    label = stringResource(
+                        if (adminActive) R.string.action_deactivate else R.string.action_activate
+                    )
+                ) {
+                    if (adminActive) {
+                        ScreenLock.removeAdmin(context)
+                        adminActive = ScreenLock.isAdminActive(context)
+                    } else {
+                        ScreenLock.requestAdmin(context)
+                    }
+                }
+            }
         }
 
         SettingRow(title = stringResource(R.string.settings_labels)) {
@@ -239,6 +284,23 @@ private fun Segmented(options: List<String>, selectedIndex: Int, onSelect: (Int)
             )
         }
     }
+}
+
+@Composable
+private fun PillButton(label: String, onClick: () -> Unit) {
+    val palette = LocalPaper.current
+    Text(
+        text = label,
+        fontFamily = BookSerif,
+        fontSize = 10.sp,
+        letterSpacing = 0.8.sp,
+        color = palette.ink,
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .border(1.dp, palette.ruleStrong, RoundedCornerShape(50))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 5.dp)
+    )
 }
 
 @Composable

@@ -8,7 +8,7 @@ funziona da Android 8 (API 26).
 
 Licenza **GPL-3.0** (`LICENSE`). Nessuna rete, nessun permesso runtime, nessun tracker.
 
-## Cosa fa (v0.4.0)
+## Cosa fa (v0.5.0)
 
 - **Home predefinita**: intent-filter `HOME` + `MAIN` + `DEFAULT` + `LAUNCHER`, `singleTask`.
 - **Home**: data in maiuscoletto e orologio serif; griglia 3×3 o 4×4; fino a 9 app preferite
@@ -17,6 +17,11 @@ Licenza **GPL-3.0** (`LICENSE`). Nessuna rete, nessun permesso runtime, nessun t
   fallback su Samsung Clock / Google Orologio). **Tocco sulla data** → apre il calendario di sistema
   (`CATEGORY_APP_CALENDAR`, fallback su Samsung Calendar / Google Calendar).
 - **Pressione lunga su orologio o data** → apre Aspetto.
+- **Doppio tocco nell'area vuota sotto la griglia** (in home, tra le icone e la riga "Tutte le app") →
+  spegne lo schermo. Richiede una volta sola l'attivazione di Paper Launcher come **amministratore
+  dispositivo**: Android apre la schermata di sistema e spiega che il permesso (`force-lock`) serve
+  solo a bloccare lo schermo (nessun dato, nessuna password). Si gestisce da Aspetto →
+  **Doppio tocco in basso** (interruttore) e **Amministratore dispositivo** (Attiva / Disattiva).
 - **Tutte le app**: ricerca istantanea, griglia 4 colonne, indice A–Z sul bordo destro
   (tocco = scorri alla lettera), contatore, tasto Aspetto in alto a destra.
 - **Pressione lunga su un'app**: Apri · Sposta a sinistra / Sposta a destra (se fissata in home) ·
@@ -57,6 +62,19 @@ Se dopo l'installazione il tasto Home apre ancora One UI, manca solo questo pass
 
 L'APK debug (`paper-launcher-debug`, firmato dalla chiave debug di CI) serve solo per una
 prova pulita: ha una firma diversa dalla release e non si aggiorna sopra di essa.
+
+## Doppio tocco per spegnere lo schermo
+
+- In home: **due tocchi rapidi nell'area vuota sotto la griglia**, cioè sotto le righe di icone e
+  sopra la riga "Tutte le app". Sulle tessere app il doppio tocco non spegne nulla (apre l'app).
+- Prima volta: Android apre la schermata **Attiva amministratore dispositivo**; premi **Attiva**.
+  Il permesso richiesto è solo `force-lock` (blocco schermo): niente wipe, niente password, niente altro.
+  La stessa schermata è raggiungibile da Aspetto → **Amministratore dispositivo** → **Attiva**.
+- In Aspetto → **Doppio tocco in basso** si disattiva il gesto; **Amministratore dispositivo → Disattiva**
+  rimuove il permesso. Se l'amministratore non è attivo, il doppio tocco riapre la richiesta di sistema.
+- Su Android 12 un'app normale non può spegnere lo schermo: l'amministratore dispositivo (o un
+  servizio di accessibilità) è l'unica via. Il "Doppio tocco per spegnere lo schermo" di One UI
+  vale solo con One UI Home, non con launcher di terze parti.
 
 ## Sfondi pronti (impostazione manuale)
 
@@ -132,6 +150,7 @@ compila debug e release e pubblica due artifact (`paper-launcher-debug`,
   - `icons/IconMap.kt` — package → icona line-art
   - `settings/Prefs.kt` — preferenze locali (SharedPreferences)
   - `ui/SystemIntents.kt` — intent di sistema: avvio app, sveglie, calendario, impostazioni Home
+  - `admin/ScreenLock.kt` + `admin/PaperDeviceAdminReceiver.kt` — blocco schermo via amministratore dispositivo
   - `wallpaper/SystemWallpaper.kt` — sfondo di sistema color carta con backup/ripristino
 - `app/src/main/res/drawable/ic_*.xml` — 22 VectorDrawable (20 icone app + ricerca + indietro)
 - `tools/svg_to_drawable.py` — converte lo sprite del mockup in VectorDrawable

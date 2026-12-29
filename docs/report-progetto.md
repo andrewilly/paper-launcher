@@ -266,3 +266,22 @@ anomalo da One UI. Correzioni:
 disattivare l'opzione in-app per non farla sovrascrivere.
 - Versione 0.4.0 (versionCode 4).
 
+## 15. Aggiornamento v0.5.0 — 29/12/2026
+
+Richiesta utente: doppio tocco nella parte bassa della home (sotto la griglia) per spegnere lo schermo.
+
+- `admin/PaperDeviceAdminReceiver.kt`, `admin/ScreenLock.kt`, `res/xml/device_admin.xml` (politica
+  `force-lock`); receiver nel manifest con `BIND_DEVICE_ADMIN`, `DEVICE_ADMIN_ENABLED` e meta-data
+  `android.app.device_admin`.
+- `ScreenLock`: `isAdminActive`, `lockNow` (`DevicePolicyManager.lockNow`), `requestAdmin`
+  (`ACTION_ADD_DEVICE_ADMIN` con `EXTRA_ADD_EXPLANATION`), `removeAdmin`.
+- `HomeScreen`: Box con `pointerInput(Unit) { detectTapGestures(onDoubleTap = ...) }` attorno alla
+  `LazyVerticalGrid`, callback in `rememberUpdatedState`; le tessere consumano i propri tocchi
+  (`AppTile`), quindi il gesto vale solo sullo spazio vuoto sotto le righe e non interferisce con lo scroll.
+- Prefs: `double_tap_lock` (default `true`). Aspetto: switch "Doppio tocco in basso" + riga
+  "Amministratore dispositivo" con stato (attivo/non attivo) e pulsante Attiva/Disattiva; stato
+  aggiornato con `LifecycleEventEffect(ON_RESUME)` (nuova dipendenza `lifecycle-runtime-compose` 2.8.7).
+- Estratto `PillButton` per i pulsanti a pillola (Apri / Attiva / Disattiva).
+- Se il doppio tocco arriva senza admin attivo si apre la schermata di sistema di attivazione.
+- Versione 0.5.0 (versionCode 5).
+

@@ -36,6 +36,10 @@ class Prefs(context: Context) {
     var paperWallpaper by mutableStateOf(sp.getBoolean(KEY_PAPER_WALLPAPER, false))
         private set
 
+    /** Se true, il doppio tocco nell'area vuota sotto la griglia spegne lo schermo. */
+    var doubleTapLock by mutableStateOf(sp.getBoolean(KEY_DOUBLE_TAP_LOCK, true))
+        private set
+
     var hidden by mutableStateOf(sp.getStringSet(KEY_HIDDEN, emptySet()).orEmpty().toSet())
         private set
 
@@ -75,6 +79,11 @@ class Prefs(context: Context) {
     fun updatePaperWallpaper(value: Boolean) {
         paperWallpaper = value
         sp.edit().putBoolean(KEY_PAPER_WALLPAPER, value).apply()
+    }
+
+    fun updateDoubleTapLock(value: Boolean) {
+        doubleTapLock = value
+        sp.edit().putBoolean(KEY_DOUBLE_TAP_LOCK, value).apply()
     }
 
     fun togglePinned(packageName: String) {
@@ -127,6 +136,7 @@ class Prefs(context: Context) {
         private const val KEY_LABELS = "show_labels"
         private const val KEY_ANIMATIONS = "animations"
         private const val KEY_PAPER_WALLPAPER = "paper_wallpaper"
+        private const val KEY_DOUBLE_TAP_LOCK = "double_tap_lock"
         private const val KEY_HIDDEN = "hidden_apps"
         private const val KEY_PINNED_ORDER = "pinned_order"
         private const val KEY_PINNED_LEGACY = "pinned_apps"

@@ -4,6 +4,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,9 +25,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -53,11 +56,13 @@ fun HomeScreen(
     onOpenSettings: () -> Unit,
     onOpenClock: () -> Unit,
     onOpenCalendar: () -> Unit,
+    onDoubleTapEmpty: () -> Unit,
     onLaunch: (AppEntry) -> Unit,
     onLongPress: (AppEntry) -> Unit
 ) {
     val palette = LocalPaper.current
     val scale = prefs.fontScale
+    val currentOnDoubleTapEmpty by rememberUpdatedState(onDoubleTapEmpty)
 
     var now by remember { mutableStateOf(LocalDateTime.now()) }
     LaunchedEffect(Unit) {
@@ -131,28 +136,38 @@ fun HomeScreen(
         )
         Spacer(Modifier.height(30.dp))
 
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(prefs.homeColumns),
+        // Area della griglia + spazio vuoto sotto le righe: doppio tocco = spegni schermo.
+        // I tocchi sulle tessare sono consumati da AppTile (combinedClickable), quindi qui
+        // arrivano solo quelli nello spazio vuoto e quelli sullo scorrimento.
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f),
-            contentPadding = PaddingValues(bottom = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(22.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                .weight(1f)
+                .pointerInput(Unit) {
+                    detectTapGestures(onDoubleTap = { currentOnDoubleTapEmpty() })
+                }
         ) {
-            items(homeApps, key = { it.key }) { entry ->
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    AppTile(
-                        entry = entry,
-                        repository = repository,
-                        tileSize = 64.dp,
-                        iconSize = 32.dp,
-                        labelSize = (11f * scale).sp,
-                        showLabel = prefs.showLabels,
-                        ringed = true,
-                        onClick = { onLaunch(entry) },
-                        onLongClick = { onLongPress(entry) }
-                    )
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(prefs.homeColumns),
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(22.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                items(homeApps, key = { it.key }) { entry ->
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        AppTile(
+                            entry = entry,
+                            repository = repository,
+                            tileSize = 64.dp,
+                            iconSize = 32.dp,
+                            labelSize = (11f * scale).sp,
+                            showLabel = prefs.showLabels,
+                            ringed = true,
+                            onClick = { onLaunch(entry) },
+                            onLongClick = { onLongPress(entry) }
+                        )
+                    }
                 }
             }
         }
