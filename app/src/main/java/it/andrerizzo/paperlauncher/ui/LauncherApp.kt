@@ -138,8 +138,16 @@ fun LauncherRoot(prefs: Prefs) {
                 repository = repository,
                 onOpenDrawer = { screen = LauncherScreen.DRAWER },
                 onOpenSettings = { screen = LauncherScreen.SETTINGS },
-                onOpenClock = { openAlarms(context) },
-                onOpenCalendar = { openCalendar(context) },
+                onOpenClock = {
+                    if (!openAlarms(context)) {
+                        Toast.makeText(context, R.string.no_clock_app, Toast.LENGTH_SHORT).show()
+                    }
+                },
+                onOpenCalendar = {
+                    if (!openCalendar(context)) {
+                        Toast.makeText(context, R.string.no_calendar_app, Toast.LENGTH_SHORT).show()
+                    }
+                },
                 onDoubleTapEmpty = {
                     if (prefs.doubleTapLock) {
                         lockScreenOrAsk(context)

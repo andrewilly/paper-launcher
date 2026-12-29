@@ -19,38 +19,69 @@ internal fun launchApp(context: Context, entry: AppEntry) {
     }
 }
 
-/** Tocca l'orologio in home: apre le sveglie del clock di sistema (Samsung Clock in primis). */
-internal fun openAlarms(context: Context) {
-    startFirst(
-        context,
-        listOf(
-            Intent(AlarmClock.ACTION_SHOW_ALARMS)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            launcherIntent("com.sec.android.app.clockpackage"),
-            launcherIntent("com.google.android.deskclock"),
-            launcherIntent("com.android.deskclock")
+private const val SAMSUNG_CLOCK_PACKAGE = "com.sec.android.app.clockpackage"
+private val OTHER_CLOCK_PACKAGES = listOf(
+    "com.google.android.deskclock",
+    "com.android.deskclock"
+)
+private val CALENDAR_PACKAGES = listOf(
+    "com.samsung.android.calendar",
+    "com.google.android.calendar",
+    "com.android.calendar"
+)
+
+/**
+ * Tocca l'orologio in home: apre l'app delle sveglie.
+ *
+ * Su Samsung One UI `AlarmClock.ACTION_SHOW_ALARMS` spesso non è gestito da Samsung Clock
+ * (Olauncher e inkOS lo usano da soli e su Samsung non aprono nulla; Olauncher infatti offre un
+ * selettore manuale dell'app). Qui quindi:
+ * 1. se c'è Samsung Clock si avvia la sua activity di lancio con `getLaunchIntentForPackage`
+ *    (intent esplicito, affidabile; il Clock Samsung si apre sulla lista sveglie);
+ * 2. altrimenti l'intent standard `SHOW_ALARMS` (Google Orologio / AOSP aprono la scheda sveglie);
+ * 3. infine i clock Google/AOSP avviati per package.
+ */
+internal fun openAlarms(context: Context): Boolean {
+    val pm = context.packageManager
+    val candidates = ArrayList<Intent>()
+
+    pm.getLaunchIntentForPackage(SAMSUNG_CLOCK_PACKAGE)?.let { launch ->
+        candidates += launch.addFlags(
+            Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED
         )
-    )
+    }
+    candidates += Intent(AlarmClock.ACTION_SHOW_ALARMS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    for (pkg in OTHER_CLOCK_PACKAGES) {
+        pm.getLaunchIntentForPackage(pkg)?.let { launch ->
+            candidates += launch.addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED
+            )
+        }
+    }
+    return startFirst(context, candidates)
 }
 
 /** Tocca la data in home: apre l'app calendario di sistema (Samsung Calendar in primis). */
-internal fun openCalendar(context: Context) {
-    startFirst(
-        context,
-        listOf(
-            Intent(Intent.ACTION_MAIN)
-                .addCategory(Intent.CATEGORY_APP_CALENDAR)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            launcherIntent("com.samsung.android.calendar"),
-            launcherIntent("com.google.android.calendar"),
-            launcherIntent("com.android.calendar")
-        )
-    )
+internal fun openCalendar(context: Context): Boolean {
+    val pm = context.packageManager
+    val candidates = ArrayList<Intent>()
+
+    candidates += Intent(Intent.ACTION_MAIN)
+        .addCategory(Intent.CATEGORY_APP_CALENDAR)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    for (pkg in CALENDAR_PACKAGES) {
+        pm.getLaunchIntentForPackage(pkg)?.let { launch ->
+            candidates += launch.addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED
+            )
+        }
+    }
+    return startFirst(context, candidates)
 }
 
 /** Apre la schermata di sistema per scegliere l'app Home predefinita. */
-internal fun openHomeSettings(context: Context) {
-    startFirst(
+internal fun openHomeSettings(context: Context): Boolean {
+    return startFirst(
         context,
         listOf(
             Intent(Settings.ACTION_HOME_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
@@ -59,12 +90,6 @@ internal fun openHomeSettings(context: Context) {
         )
     )
 }
-
-private fun launcherIntent(packageName: String): Intent =
-    Intent(Intent.ACTION_MAIN)
-        .addCategory(Intent.CATEGORY_LAUNCHER)
-        .setPackage(packageName)
-        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
 
 private fun startFirst(context: Context, intents: List<Intent>): Boolean {
     for (intent in intents) {

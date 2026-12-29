@@ -13,9 +13,12 @@ Licenza **GPL-3.0** (`LICENSE`). Nessuna rete, nessun permesso runtime, nessun t
 - **Home predefinita**: intent-filter `HOME` + `MAIN` + `DEFAULT` + `LAUNCHER`, `singleTask`.
 - **Home**: data in maiuscoletto e orologio serif; griglia 3×3 o 4×4; fino a 9 app preferite
   (di default le prime 6 in ordine alfabetico); riga "Tutte le app" in basso.
-- **Tocco sull'orologio** → apre le sveglie del clock di sistema (`AlarmClock.ACTION_SHOW_ALARMS`,
-  fallback su Samsung Clock / Google Orologio). **Tocco sulla data** → apre il calendario di sistema
-  (`CATEGORY_APP_CALENDAR`, fallback su Samsung Calendar / Google Calendar).
+- **Tocco sull'orologio** → apre le sveglie: su Samsung avvia Samsung Clock con intent esplicito
+  (`getLaunchIntentForPackage`, il Clock si apre sulla lista sveglie) perché su One UI
+  `AlarmClock.ACTION_SHOW_ALARMS` spesso non è gestito; per gli altri clock prova `SHOW_ALARMS`
+  e poi Google Orologio / AOSP. **Tocco sulla data** → apre il calendario di sistema
+  (`CATEGORY_APP_CALENDAR`, fallback su Samsung Calendar / Google Calendar via launch intent).
+  Se non trova nulla mostra un avviso (prima falliva in silenzio).
 - **Pressione lunga su orologio o data** → apre Aspetto.
 - **Doppio tocco nell'area vuota sotto la griglia** (in home, tra le ultime icone e la riga "Tutte le app") →
   spegne lo schermo. Da Android 9 (S10+) serve attivare una volta il **servizio accessibilità** di

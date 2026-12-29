@@ -367,3 +367,30 @@ Implementazione v0.6.0:
 - Versione 0.6.0 (versionCode 8). Da far provare all'utente: attivare il servizio accessibilità e
   fare doppio tocco; il gesto One UI può restare attivo (non era la causa).
 
+## 19. Fix v0.6.1 — 29/12/2026
+
+Segnalazione utente (dopo v0.6.0 funzionante per il blocco schermo): il tocco sull'orologio in home
+non apre nulla. Richiesta: controllare come hanno implementato gli altri repository.
+
+Confronto con i sorgenti:
+
+- Olauncher (`helper/Utils.kt` → `openAlarmApp`): solo `Intent(AlarmClock.ACTION_SHOW_ALARMS)` +
+  `context.startActivity`, nessun fallback; per questo offrono la scelta manuale dell'app orologio con
+  pressione lunga (`prefs.clockAppPackage`).
+- inkOS (`common/ContextExtensions.kt` → `openAlarmApp`): identico, solo `SHOW_ALARMS` con try/catch muto.
+- Su Samsung One UI `SHOW_ALARMS` non è gestito in modo affidabile → serve avviare Samsung Clock.
+  Anche il nostro fallback era sbagliato: `launcherIntent(pkg)` usava
+  `Intent(ACTION_MAIN).addCategory(CATEGORY_LAUNCHER).setPackage(pkg)`, che su Android 12 non risolve
+  in modo affidabile (e il fallimento era silenzioso). Il calendario funzionava perché il primo
+  candidato `CATEGORY_APP_CALENDAR` è gestito da One UI.
+
+Correzioni in `ui/SystemIntents.kt` (ora tutte le funzioni `openX` tornano `Boolean`):
+
+- `openAlarms`: 1) `getLaunchIntentForPackage("com.sec.android.app.clockpackage")` (intent esplicito,
+  Samsung Clock si apre sulla lista sveglie); 2) `Intent(AlarmClock.ACTION_SHOW_ALARMS)` per Google/AOSP;
+  3) `getLaunchIntentForPackage` di `com.google.android.deskclock` e `com.android.deskclock`.
+- `openCalendar`: `CATEGORY_APP_CALENDAR` + fallback con `getLaunchIntentForPackage`.
+- Rimosso `launcherIntent(pkg)` (setPackage+CATEGORY_LAUNCHER). `LauncherRoot`: se `openAlarms` /
+  `openCalendar` falliscono, Toast (`no_clock_app`, `no_calendar_app`).
+- Versione 0.6.1 (versionCode 9). Da far confermare all'utente.
+
