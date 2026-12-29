@@ -307,3 +307,23 @@ Correzioni:
 - `LauncherRoot`: se `requestAdmin` fallisce, Toast `screen_lock_unavailable` (niente più fallimenti silenziosi).
 - Versione 0.5.1 (versionCode 6). Da far provare all'utente; nessuna verifica su device disponibile.
 
+## 17. Fix v0.5.2 — 29/12/2026
+
+Segnalazione utente (con v0.5.1 installata): al doppio tocco lo schermo si spegne e si riaccende
+subito ("battito di ciglia"); in Aspetto "Amministratore dispositivo" = **attivo**.
+Quindi il gesto funziona e `lockNow()` viene eseguito: il problema è ciò che succede dopo il blocco.
+
+Causa (ricerca web + confronto con Lawnchair `SleepMethodDeviceAdmin` e Olauncher `lockPhone`, che
+chiamano `lockNow()` senza attese): conflitto con il gesto di sistema One UI **"Doppio tocco per attivare
+schermo"** (Impostazioni → Funzioni avanzate → Movimenti e gesti), che reagisce agli stessi due tocchi
+attorno allo spegnimento. Sugli altri dispositivi non si vede; su questo S10+ sì.
+
+Mitigazione in codice: `LOCK_DELAY_MS = 350L` in `LauncherRoot` — se l'admin è attivo,
+`rememberCoroutineScope().launch { delay(350); ScreenLock.lockNow(context) }`, così quando il display
+si spegne la finestra del gesto di sistema è già scaduta. Se l'admin non è attivo la richiesta
+resta immediata (nessuna attesa).
+
+Verifica chiesta all'utente: (1) con v0.5.2 il lampo sparisce? (2) in subordine, disattivare il gesto
+di sistema "Doppio tocco per attivare schermo": se il lampo sparisce è conferma della causa.
+Versione 0.5.2 (versionCode 7).
+

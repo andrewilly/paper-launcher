@@ -24,6 +24,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -50,9 +51,19 @@ import it.andrerizzo.paperlauncher.ui.theme.LocalPaper
 import it.andrerizzo.paperlauncher.ui.theme.PaperPalette
 import it.andrerizzo.paperlauncher.wallpaper.SystemWallpaper
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 enum class LauncherScreen { HOME, DRAWER, SETTINGS }
+
+/**
+ * Attesa prima di spegnere lo schermo dopo il doppio tocco.
+ * Su One UI il gesto di sistema "Doppio tocco per attivare schermo" reagisce agli stessi due
+ * tocchi: spegnendo subito il display si riaccende in un lampo. Con 350 ms la finestra del
+ * gesto di sistema è già scaduta quando il display si spegne.
+ */
+private const val LOCK_DELAY_MS = 350L
 
 @Composable
 fun LauncherRoot(prefs: Prefs) {
@@ -63,6 +74,7 @@ fun LauncherRoot(prefs: Prefs) {
     var screen by rememberSaveable { mutableStateOf(LauncherScreen.HOME) }
     val appsState = remember { mutableStateOf<List<AppEntry>>(emptyList()) }
     var actionTarget by remember { mutableStateOf<AppEntry?>(null) }
+    val scope = rememberCoroutineScope()
 
     val hidden = prefs.hidden
 
@@ -118,14 +130,23 @@ fun LauncherRoot(prefs: Prefs) {
                 onOpenCalendar = { openCalendar(context) },
                 onDoubleTapEmpty = {
                     if (prefs.doubleTapLock) {
-                        if (!ScreenLock.lockNow(context)) {
-                            if (!ScreenLock.requestAdmin(context)) {
-                                Toast.makeText(
-                                    context,
-                                    R.string.screen_lock_unavailable,
-                                    Toast.LENGTH_SHORT
-                                ).show()
+                        if (ScreenLock.isAdminActive(context)) {
+                            scope.launch {
+                                delay(LOCK_DELAY_MS)
+                                if (!ScreenLock.lockNow(context) && !ScreenLock.requestAdmin(context)) {
+                                    Toast.makeText(
+                                        context,
+                                        R.string.screen_lock_unavailable,
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
                             }
+                        } else if (!ScreenLock.requestAdmin(context)) {
+                            Toast.makeText(
+                                context,
+                                R.string.screen_lock_unavailable,
+                                Toast.LENGTH_SHORT
+                            ).show()
                         }
                     }
                 },

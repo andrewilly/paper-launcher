@@ -77,6 +77,10 @@ prova pulita: ha una firma diversa dalla release e non si aggiorna sopra di essa
   La stessa schermata è raggiungibile da Aspetto → **Amministratore dispositivo** → **Attiva**.
 - In Aspetto → **Doppio tocco in basso** si disattiva il gesto; **Amministratore dispositivo → Disattiva**
   rimuove il permesso. Se l'amministratore non è attivo, il doppio tocco riapre la richiesta di sistema.
+- **Se lo schermo si spegne e si riaccende subito (lampo)**: è il gesto di sistema di One UI
+  **"Doppio tocco per attivare schermo"** (Impostazioni → Funzioni avanzate → Movimenti e gesti) che
+  reagisce agli stessi due tocchi. Dalla v0.5.2 lo spegnimento parte 350 ms dopo il secondo tocco per
+  lasciar scadere quella finestra; se il lampo dovesse ancora comparire, disattiva quel gesto di sistema.
 - **Cosa fare se il doppio tocco non risponde**: Aspetto → **Amministratore dispositivo** deve dire
   **attivo** (se dice "non attivo" premi Attiva e conferma nella schermata di sistema);
   **Doppio tocco in basso** deve essere acceso; il doppio tocco va fatto nell'area vuota (non su
