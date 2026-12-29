@@ -285,3 +285,25 @@ Richiesta utente: doppio tocco nella parte bassa della home (sotto la griglia) p
 - Se il doppio tocco arriva senza admin attivo si apre la schermata di sistema di attivazione.
 - Versione 0.5.0 (versionCode 5).
 
+## 16. Fix v0.5.1 — 29/12/2026
+
+Segnalazione utente: "doppio tocco schermo non funziona" (nessun dettaglio; la v0.5.0 era stata installata).
+
+Cause probabili nella v0.5.0:
+
+1. la `LazyVerticalGrid` riempiva tutto il `Box` con il `pointerInput` e stava **sopra** la home
+   nell'albero dei tocchi; se il figlio scorrevole consuma il `down`, il `detectTapGestures` del
+   genitore non parte mai. In più la finestra predefinita di `detectTapGestures` (300 ms) è più
+   stretta del previsto;
+2. nessun feedback se il lancio di `ACTION_ADD_DEVICE_ADMIN` falliva (catch muto).
+
+Correzioni:
+
+- `HomeScreen`: la griglia della home non è più una `LazyVerticalGrid` (max 9 app, non serve lo scroll):
+  `homeApps.chunked(prefs.homeColumns)` → righe `Row` con `Box(weight(1f))` per cella; **sotto** le righe
+  c'è un `Box(weight(1f).fillMaxWidth())` dedicato, senza figli, con `pointerInput(Unit) { detectTapGestures(onTap = ...) }`.
+- Doppio tocco riconosciuto su due `onTap` entro `DOUBLE_TAP_WINDOW_MS = 420L` (basato su `SystemClock.uptimeMillis`),
+  più permissivo dei 300 ms di Android.
+- `LauncherRoot`: se `requestAdmin` fallisce, Toast `screen_lock_unavailable` (niente più fallimenti silenziosi).
+- Versione 0.5.1 (versionCode 6). Da far provare all'utente; nessuna verifica su device disponibile.
+

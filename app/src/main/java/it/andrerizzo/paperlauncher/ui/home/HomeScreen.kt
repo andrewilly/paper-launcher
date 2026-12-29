@@ -1,5 +1,6 @@
 package it.andrerizzo.paperlauncher.ui.home
 
+import android.os.SystemClock
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -9,16 +10,13 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -46,6 +44,9 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.delay
 
+/** Finestra del doppio tocco sulla zona vuota: più generosa dei 300 ms di sistema. */
+private const val DOUBLE_TAP_WINDOW_MS = 420L
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun HomeScreen(
@@ -63,6 +64,7 @@ fun HomeScreen(
     val palette = LocalPaper.current
     val scale = prefs.fontScale
     val currentOnDoubleTapEmpty by rememberUpdatedState(onDoubleTapEmpty)
+    var lastTapUptime by remember { mutableStateOf(0L) }
 
     var now by remember { mutableStateOf(LocalDateTime.now()) }
     LaunchedEffect(Unit) {
@@ -136,41 +138,64 @@ fun HomeScreen(
         )
         Spacer(Modifier.height(30.dp))
 
-        // Area della griglia + spazio vuoto sotto le righe: doppio tocco = spegni schermo.
-        // I tocchi sulle tessare sono consumati da AppTile (combinedClickable), quindi qui
-        // arrivano solo quelli nello spazio vuoto e quelli sullo scorrimento.
+        // Griglia fissa (max 9 app, niente scroll): le righe occupano solo l'altezza necessaria,
+        // così sotto resta una zona vuota dedicata al doppio tocco senza figli che possano
+        // intercettare i tocchi (la LazyVerticalGrid di prima riempiva tutto lo spazio e su
+        // dispositivo il gesto non arrivava mai alla home).
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(22.dp)
+        ) {
+            homeApps.chunked(prefs.homeColumns).forEach { rowApps ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    rowApps.forEach { entry ->
+                        Box(
+                            modifier = Modifier.weight(1f),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            AppTile(
+                                entry = entry,
+                                repository = repository,
+                                tileSize = 64.dp,
+                                iconSize = 32.dp,
+                                labelSize = (11f * scale).sp,
+                                showLabel = prefs.showLabels,
+                                ringed = true,
+                                onClick = { onLaunch(entry) },
+                                onLongClick = { onLongPress(entry) }
+                            )
+                        }
+                    }
+                    repeat(prefs.homeColumns - rowApps.size) {
+                        Spacer(Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+
+        // Zona vuota sotto la griglia: due tocchi entro DOUBLE_TAP_WINDOW_MS = spegni schermo.
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
                 .pointerInput(Unit) {
-                    detectTapGestures(onDoubleTap = { currentOnDoubleTapEmpty() })
+                    detectTapGestures(
+                        onTap = {
+                            val tapped = SystemClock.uptimeMillis()
+                            val previous = lastTapUptime
+                            if (previous != 0L && tapped - previous <= DOUBLE_TAP_WINDOW_MS) {
+                                lastTapUptime = 0L
+                                currentOnDoubleTapEmpty()
+                            } else {
+                                lastTapUptime = tapped
+                            }
+                        }
+                    )
                 }
-        ) {
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(prefs.homeColumns),
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(22.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                items(homeApps, key = { it.key }) { entry ->
-                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        AppTile(
-                            entry = entry,
-                            repository = repository,
-                            tileSize = 64.dp,
-                            iconSize = 32.dp,
-                            labelSize = (11f * scale).sp,
-                            showLabel = prefs.showLabels,
-                            ringed = true,
-                            onClick = { onLaunch(entry) },
-                            onLongClick = { onLongPress(entry) }
-                        )
-                    }
-                }
-            }
-        }
+        )
 
         Box(
             Modifier

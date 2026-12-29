@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Paper Launcher</string>
-    <string name="app_version">0.5.0</string>
+    <string name="app_version">0.5.1</string>
 
     <string name="all_apps">Tutte le app</string>
     <string name="search_hint">Cerca un\'app…</string>
@@ -43,6 +43,7 @@
     <string name="settings_admin_inactive">non attivo</string>
     <string name="action_activate">Attiva</string>
     <string name="action_deactivate">Disattiva</string>
+    <string name="screen_lock_unavailable">Blocco schermo non disponibile: attiva l\'amministratore dispositivo da Aspetto</string>
     <string name="admin_description">Paper Launcher usa l\'amministratore dispositivo solo per spegnere lo schermo con il doppio tocco.</string>
     <string name="admin_explanation">Per spegnere lo schermo con il doppio tocco nella parte bassa della home, Paper Launcher deve essere amministratore dispositivo. Il permesso serve solo a bloccare lo schermo: niente cancellazione dati, niente password, niente altro.</string>
 

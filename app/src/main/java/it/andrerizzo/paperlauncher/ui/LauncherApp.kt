@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -118,7 +119,13 @@ fun LauncherRoot(prefs: Prefs) {
                 onDoubleTapEmpty = {
                     if (prefs.doubleTapLock) {
                         if (!ScreenLock.lockNow(context)) {
-                            ScreenLock.requestAdmin(context)
+                            if (!ScreenLock.requestAdmin(context)) {
+                                Toast.makeText(
+                                    context,
+                                    R.string.screen_lock_unavailable,
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
                         }
                     }
                 },
