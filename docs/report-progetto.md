@@ -394,3 +394,18 @@ Correzioni in `ui/SystemIntents.kt` (ora tutte le funzioni `openX` tornano `Bool
   `openCalendar` falliscono, Toast (`no_clock_app`, `no_calendar_app`).
 - Versione 0.6.1 (versionCode 9). Da far confermare all'utente.
 
+## 20. Prossimi passi — v0.7.0 (29/12/2026)
+
+- **Dialog pressione lunga**: aggiunte "Info app" (`Settings.ACTION_APPLICATION_DETAILS_SETTINGS` con
+  URI `package:`) e "Disinstalla" (`Intent.ACTION_DELETE` con URI `package:` → conferma di sistema).
+  Nuove funzioni `openAppInfo` / `uninstallApp` in `ui/SystemIntents.kt`; voci presenti sia in home sia
+  nel cassetto; dopo la disinstallazione il `BroadcastReceiver` su PACKAGE_REMOVED ricarica l'elenco.
+- **Mockup allineato alla UI reale (v0.7.0)**: titolo "Paper Launcher"; schermata Aspetto con le 10
+  righe effettive (Tema, Sfondo di sistema, Doppio tocco in basso, Servizio accessibilità con stato +
+  pillola Apri, Dimensione testo, Griglia della home, Launcher predefinito, Etichette, Animazioni,
+  App nascoste); rimosse le righe inesistenti ("Carattere", "Icone stilizzate"); orologio e data
+  cliccabili con toast; note del footer aggiornate; PNG rigenerati. Verifica DOM: nessun overflow,
+  10 righe, 2 pillole, `data-tap-label` Calendario/Sveglie.
+- Versione 0.7.0 (versionCode 10). **Non fatti** (erano "solo se richiesti"): profili di lettura,
+  drag & drop del riordino. Icone non toccate (scelta dell'utente).
+

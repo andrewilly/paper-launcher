@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Minimal Launcher — simulazione grafica</title>
+<title>Paper Launcher — simulazione grafica</title>
 <style>
   :root{
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Literata, Georgia, "Times New Roman", serif;
@@ -126,11 +126,12 @@
   .status .icon{ width: 15px; height: 15px; stroke-width: 1.5; }
   .status .clock-chip{ font-size: 11px; letter-spacing: .04em; margin-right: 4px; font-variant-numeric: oldstyle-nums; }
   .home-hero{ margin-top: 58px; text-align: center; }
-  .home-hero .date{ font-size: 11.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-soft); }
+  .home-hero .date{ font-size: 11.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-soft); cursor: pointer; }
   .home-hero .time{
     margin-top: 10px; font-size: 64px; line-height: .95; font-weight: 400; letter-spacing: .01em;
-    font-variant-numeric: oldstyle-nums;
+    font-variant-numeric: oldstyle-nums; cursor: pointer;
   }
+  .home-hero .date:active, .home-hero .time:active{ opacity: .55; }
   .home-hero .rule{ width: 34px; height: 1px; background: var(--rule-strong); margin: 24px auto 0; }
   .home-grid{
     margin-top: 44px;
@@ -209,7 +210,8 @@
     display: flex; align-items: center; justify-content: space-between; gap: 14px;
     padding: 13px 0; border-bottom: 1px solid var(--rule); font-size: 13px;
   }
-  .row .name{ color: var(--ink); letter-spacing: .01em; }
+  .row .name{ color: var(--ink); letter-spacing: .01em; flex: 1; min-width: 0; }
+  .row .trail{ display: flex; align-items: center; gap: 10px; flex: none; }
   .row .hint{ display: block; margin-top: 2px; font-size: 10px; letter-spacing: .05em; color: var(--ink-faint); font-style: italic; }
   .row .value{ font-size: 11.5px; letter-spacing: .04em; color: var(--ink-soft); white-space: nowrap; }
   .seg{
@@ -217,6 +219,12 @@
   }
   .seg span{ font-size: 10px; letter-spacing: .08em; text-transform: uppercase; padding: 5px 10px; border-radius: 999px; color: var(--ink-soft); }
   .seg span.on{ background: var(--ink); color: var(--paper); }
+  .pill{
+    font-size: 10px; letter-spacing: .08em; color: var(--ink); white-space: nowrap; cursor: pointer;
+    border: 1px solid var(--rule-strong); border-radius: 999px; padding: 5px 10px;
+  }
+  .pill:active{ background: var(--ink); color: var(--paper); }
+  .row .pill + .pill{ margin-left: 6px; }
   .switch{
     width: 38px; height: 21px; border-radius: 999px; border: 1px solid var(--rule-strong);
     position: relative; flex: none; transition: background .18s ease, border-color .18s ease;
@@ -294,8 +302,8 @@
 </svg>
 
 <header class="desk-head">
-  <h1>Minimal Launcher <em>— simulazione grafica</em></h1>
-  <p>Galaxy S10+ · 19:9 · carta #F4EFE4 · inchiostro #2C2A26 · icone line-art 1.45 px</p>
+  <h1>Paper Launcher <em>— simulazione grafica</em></h1>
+  <p>Galaxy S10+ · 19:9 · carta #F4EFE4 · inchiostro #2C2A26 · icone line-art 1.45 px · UI v0.7.0</p>
   <div class="controls">
     <button type="button" data-theme="light" class="on">Carta</button>
     <button type="button" data-theme="dark">Inchiostro (notte)</button>
@@ -323,8 +331,8 @@
         </div>
 
         <div class="home-hero">
-          <div class="date">domenica 28 dicembre</div>
-          <div class="time">17:45</div>
+          <div class="date" data-tap-label="Calendario">domenica 28 dicembre</div>
+          <div class="time" data-tap-label="Sveglie">17:45</div>
           <div class="rule"></div>
         </div>
 
@@ -428,8 +436,16 @@
             <div class="seg"><span class="on">Carta</span><span>Inchiostro</span></div>
           </div>
           <div class="row">
-            <span class="name">Carattere<span class="hint">Literata · serif da lettura</span></span>
-            <span class="aa">Aa <em>Aa</em></span>
+            <span class="name">Sfondo di sistema<span class="hint">colore carta anche dietro i recenti Samsung</span></span>
+            <div class="switch" role="switch" aria-checked="false"><i></i></div>
+          </div>
+          <div class="row">
+            <span class="name">Doppio tocco in basso<span class="hint">spegne lo schermo toccando due volte sotto la griglia</span></span>
+            <div class="switch on" role="switch" aria-checked="true"><i></i></div>
+          </div>
+          <div class="row">
+            <span class="name">Servizio accessibilità<span class="hint">serve solo a spegnere lo schermo (Android 9+)</span></span>
+            <div class="trail"><span class="value">attivo</span><span class="pill">Apri</span></div>
           </div>
           <div class="row">
             <span class="name">Dimensione testo</span>
@@ -442,8 +458,8 @@
             <span class="value">3 × 3</span>
           </div>
           <div class="row">
-            <span class="name">Icone stilizzate</span>
-            <div class="switch on" role="switch" aria-checked="true"><i></i></div>
+            <span class="name">Launcher predefinito<span class="hint">scegli Paper Launcher come app Home</span></span>
+            <span class="pill">Apri</span>
           </div>
           <div class="row">
             <span class="name">Etichette sotto le icone</span>
@@ -453,9 +469,13 @@
             <span class="name">Animazioni</span>
             <div class="switch" role="switch" aria-checked="false"><i></i></div>
           </div>
+          <div class="row">
+            <span class="name">App nascoste</span>
+            <span class="value">nessuna</span>
+          </div>
         </div>
 
-        <div class="settings-foot">Minimal Launcher v0.1 · nessun tracciamento</div>
+        <div class="settings-foot">Paper Launcher v0.7.0 · nessun tracciamento</div>
       </div>
       <div class="toast" data-toast></div>
     </div>
@@ -465,9 +485,11 @@
 </main>
 
 <footer class="desk-foot">
-  Mockup statico: icone disegnate a mano in SVG (24×24, tratto 1.45) come riferimento per i VectorDrawable
-  dell'app reale. Clicca le icone per vedere lo stato premuto e il feedback; usa i pulsanti in alto per
-  confrontare il tema carta con il tema inchiostro (notte).
+  Mockup della UI di Paper Launcher v0.7.0: icone disegnate a mano in SVG (24×24, tratto 1.45) come riferimento
+  per i VectorDrawable dell'app reale. Clicca le icone, l'orologio e la data per vedere il feedback; usa i
+  pulsanti in alto per confrontare il tema carta con il tema inchiostro (notte). Nel telefono: tocco su
+  orologio → Sveglie (Samsung Clock), tocco sulla data → Calendario, pressione lunga su un'app → menu
+  (Apri, Sposta, Fissa, Info app, Disinstalla, Nascondi).
 </footer>
 
 <script>
@@ -485,12 +507,12 @@
       btn.addEventListener('click', function(){ setTheme(btn.dataset.theme); });
     });
     document.addEventListener('click', function(e){
-      var app = e.target.closest('.app, .home-foot');
+      var app = e.target.closest('.app, .home-foot, .pill, [data-tap-label]');
       if(!app) return;
       var phone = app.closest('.device');
       var toast = phone && phone.querySelector('.toast');
       if(!toast) return;
-      var label = app.dataset.label || app.textContent.trim();
+      var label = app.dataset.label || app.dataset.tapLabel || app.textContent.trim();
       toast.textContent = 'Apre · ' + label;
       toast.classList.add('show');
       clearTimeout(toast._t);

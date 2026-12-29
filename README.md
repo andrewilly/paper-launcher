@@ -8,7 +8,7 @@ funziona da Android 8 (API 26).
 
 Licenza **GPL-3.0** (`LICENSE`). Nessuna rete, nessun permesso runtime, nessun tracker.
 
-## Cosa fa (v0.6.0)
+## Cosa fa (v0.7.0)
 
 - **Home predefinita**: intent-filter `HOME` + `MAIN` + `DEFAULT` + `LAUNCHER`, `singleTask`.
 - **Home**: data in maiuscoletto e orologio serif; griglia 3×3 o 4×4; fino a 9 app preferite
@@ -30,7 +30,8 @@ Licenza **GPL-3.0** (`LICENSE`). Nessuna rete, nessun permesso runtime, nessun t
 - **Tutte le app**: ricerca istantanea, griglia 4 colonne, indice A–Z sul bordo destro
   (tocco = scorri alla lettera), contatore, tasto Aspetto in alto a destra.
 - **Pressione lunga su un'app**: Apri · Sposta a sinistra / Sposta a destra (se fissata in home) ·
-  Fissa in home / Rimuovi dalla home · Nascondi.
+  Fissa in home / Rimuovi dalla home · **Info app** (scheda di sistema dell'app) · **Disinstalla**
+  (conferma di sistema) · Nascondi.
 - **Aspetto**: tema Carta / Inchiostro (notte), **Sfondo di sistema** (tinge di carta lo sfondo
   di sistema, così la panoramica Samsung non mostra più il vecchio sfondo; disattivando ripristina
   quello salvato prima), dimensione testo, colonne della home,

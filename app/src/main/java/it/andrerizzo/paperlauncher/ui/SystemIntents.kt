@@ -2,6 +2,7 @@ package it.andrerizzo.paperlauncher.ui
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.provider.AlarmClock
 import android.provider.Settings
 import it.andrerizzo.paperlauncher.data.AppEntry
@@ -87,6 +88,30 @@ internal fun openHomeSettings(context: Context): Boolean {
             Intent(Settings.ACTION_HOME_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+    )
+}
+
+/** Apre la scheda di sistema dell'app (Impostazioni → App → info). */
+internal fun openAppInfo(context: Context, packageName: String): Boolean {
+    return startFirst(
+        context,
+        listOf(
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                .setData(Uri.fromParts("package", packageName, null))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+    )
+}
+
+/** Chiede al sistema di disinstallare l'app (Android mostra il dialogo di conferma). */
+internal fun uninstallApp(context: Context, packageName: String): Boolean {
+    return startFirst(
+        context,
+        listOf(
+            Intent(Intent.ACTION_DELETE)
+                .setData(Uri.parse("package:$packageName"))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         )
     )
 }

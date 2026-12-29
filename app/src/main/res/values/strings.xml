@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Paper Launcher</string>
-    <string name="app_version">0.6.1</string>
+    <string name="app_version">0.7.0</string>
 
     <string name="all_apps">Tutte le app</string>
     <string name="search_hint">Cerca un\'app…</string>
@@ -27,6 +27,8 @@
     <string name="action_pin">Fissa in home</string>
     <string name="action_unpin">Rimuovi dalla home</string>
     <string name="action_hide">Nascondi</string>
+    <string name="action_app_info">Info app</string>
+    <string name="action_uninstall">Disinstalla</string>
     <string name="action_move_left">Sposta a sinistra</string>
     <string name="action_move_right">Sposta a destra</string>
     <string name="action_open_alarms">Apri Sveglie</string>

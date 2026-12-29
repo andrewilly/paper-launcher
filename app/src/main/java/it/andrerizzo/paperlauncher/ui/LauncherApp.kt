@@ -197,6 +197,14 @@ fun LauncherRoot(prefs: Prefs) {
                 prefs.togglePinned(target.packageName)
                 actionTarget = null
             },
+            onAppInfo = {
+                actionTarget = null
+                openAppInfo(context, target.packageName)
+            },
+            onUninstall = {
+                actionTarget = null
+                uninstallApp(context, target.packageName)
+            },
             onHide = {
                 prefs.toggleHidden(target.packageName)
                 actionTarget = null
@@ -216,6 +224,8 @@ private fun AppActionDialog(
     onDismiss: () -> Unit,
     onOpen: () -> Unit,
     onTogglePin: () -> Unit,
+    onAppInfo: () -> Unit,
+    onUninstall: () -> Unit,
     onHide: () -> Unit
 ) {
     val palette = LocalPaper.current
@@ -276,6 +286,16 @@ private fun AppActionDialog(
                 label = stringResource(if (pinned) R.string.action_unpin else R.string.action_pin),
                 palette = palette,
                 onClick = onTogglePin
+            )
+            DialogAction(
+                label = stringResource(R.string.action_app_info),
+                palette = palette,
+                onClick = onAppInfo
+            )
+            DialogAction(
+                label = stringResource(R.string.action_uninstall),
+                palette = palette,
+                onClick = onUninstall
             )
             DialogAction(
                 label = stringResource(R.string.action_hide),
