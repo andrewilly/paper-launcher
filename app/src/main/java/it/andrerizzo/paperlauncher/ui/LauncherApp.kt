@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -24,7 +25,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.core.content.ContextCompat
 import it.andrerizzo.paperlauncher.R
+import it.andrerizzo.paperlauncher.admin.LockAccessibilityService
 import it.andrerizzo.paperlauncher.admin.ScreenLock
 import it.andrerizzo.paperlauncher.data.AppEntry
 import it.andrerizzo.paperlauncher.data.AppRepository
@@ -51,19 +52,31 @@ import it.andrerizzo.paperlauncher.ui.theme.LocalPaper
 import it.andrerizzo.paperlauncher.ui.theme.PaperPalette
 import it.andrerizzo.paperlauncher.wallpaper.SystemWallpaper
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 enum class LauncherScreen { HOME, DRAWER, SETTINGS }
 
 /**
- * Attesa prima di spegnere lo schermo dopo il doppio tocco.
- * Su One UI il gesto di sistema "Doppio tocco per attivare schermo" reagisce agli stessi due
- * tocchi: spegnendo subito il display si riaccende in un lampo. Con 350 ms la finestra del
- * gesto di sistema è già scaduta quando il display si spegne.
+ * Spegne lo schermo col metodo adatto all'API (come Olauncher):
+ * - Android 9+ (API 28+): servizio accessibilità con GLOBAL_ACTION_LOCK_SCREEN;
+ * - Android 8: amministratore dispositivo con lockNow().
+ * Se il metodo non è pronto apre la schermata di sistema dove attivarlo.
  */
-private const val LOCK_DELAY_MS = 350L
+private fun lockScreenOrAsk(context: Context) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        if (LockAccessibilityService.lockScreen()) return
+        if (ScreenLock.isAccessibilityEnabled(context)) return
+        Toast.makeText(context, R.string.accessibility_needed, Toast.LENGTH_LONG).show()
+        if (!ScreenLock.openAccessibilitySettings(context)) {
+            Toast.makeText(context, R.string.screen_lock_unavailable, Toast.LENGTH_SHORT).show()
+        }
+        return
+    }
+    if (ScreenLock.isAdminActive(context) && ScreenLock.lockNow(context)) return
+    if (!ScreenLock.requestAdmin(context)) {
+        Toast.makeText(context, R.string.screen_lock_unavailable, Toast.LENGTH_SHORT).show()
+    }
+}
 
 @Composable
 fun LauncherRoot(prefs: Prefs) {
@@ -74,7 +87,6 @@ fun LauncherRoot(prefs: Prefs) {
     var screen by rememberSaveable { mutableStateOf(LauncherScreen.HOME) }
     val appsState = remember { mutableStateOf<List<AppEntry>>(emptyList()) }
     var actionTarget by remember { mutableStateOf<AppEntry?>(null) }
-    val scope = rememberCoroutineScope()
 
     val hidden = prefs.hidden
 
@@ -130,24 +142,7 @@ fun LauncherRoot(prefs: Prefs) {
                 onOpenCalendar = { openCalendar(context) },
                 onDoubleTapEmpty = {
                     if (prefs.doubleTapLock) {
-                        if (ScreenLock.isAdminActive(context)) {
-                            scope.launch {
-                                delay(LOCK_DELAY_MS)
-                                if (!ScreenLock.lockNow(context) && !ScreenLock.requestAdmin(context)) {
-                                    Toast.makeText(
-                                        context,
-                                        R.string.screen_lock_unavailable,
-                                        Toast.LENGTH_SHORT
-                                    ).show()
-                                }
-                            }
-                        } else if (!ScreenLock.requestAdmin(context)) {
-                            Toast.makeText(
-                                context,
-                                R.string.screen_lock_unavailable,
-                                Toast.LENGTH_SHORT
-                            ).show()
-                        }
+                        lockScreenOrAsk(context)
                     }
                 },
                 onLaunch = { launchApp(context, it) },

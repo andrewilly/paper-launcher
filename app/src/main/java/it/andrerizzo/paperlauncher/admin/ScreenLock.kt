@@ -4,6 +4,7 @@ import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.provider.Settings
 import it.andrerizzo.paperlauncher.R
 
 /**
@@ -63,6 +64,42 @@ object ScreenLock {
             if (manager(context).isAdminActive(component)) {
                 manager(context).removeActiveAdmin(component)
             }
+            true
+        } catch (t: Throwable) {
+            false
+        }
+    }
+
+    /** true se il servizio di accessibilità di Paper Launcher è attivo nelle impostazioni di sistema. */
+    fun isAccessibilityEnabled(context: Context): Boolean {
+        return try {
+            val enabled = Settings.Secure.getInt(
+                context.contentResolver,
+                Settings.Secure.ACCESSIBILITY_ENABLED,
+                0
+            )
+            if (enabled != 1) return false
+            val services = Settings.Secure.getString(
+                context.contentResolver,
+                Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+            ) ?: return false
+            val component = ComponentName(context, LockAccessibilityService::class.java)
+            val full = component.flattenToString()
+            val short = component.flattenToShortString()
+            return services.split(':').any {
+                it.equals(full, ignoreCase = true) || it.equals(short, ignoreCase = true)
+            }
+        } catch (t: Throwable) {
+            false
+        }
+    }
+
+    /** Apre Impostazioni → Accessibilità per attivare/disattivare il servizio di Paper Launcher. */
+    fun openAccessibilitySettings(context: Context): Boolean {
+        return try {
+            context.startActivity(
+                Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
             true
         } catch (t: Throwable) {
             false

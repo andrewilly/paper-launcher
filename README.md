@@ -8,7 +8,7 @@ funziona da Android 8 (API 26).
 
 Licenza **GPL-3.0** (`LICENSE`). Nessuna rete, nessun permesso runtime, nessun tracker.
 
-## Cosa fa (v0.5.0)
+## Cosa fa (v0.6.0)
 
 - **Home predefinita**: intent-filter `HOME` + `MAIN` + `DEFAULT` + `LAUNCHER`, `singleTask`.
 - **Home**: data in maiuscoletto e orologio serif; griglia 3×3 o 4×4; fino a 9 app preferite
@@ -18,12 +18,12 @@ Licenza **GPL-3.0** (`LICENSE`). Nessuna rete, nessun permesso runtime, nessun t
   (`CATEGORY_APP_CALENDAR`, fallback su Samsung Calendar / Google Calendar).
 - **Pressione lunga su orologio o data** → apre Aspetto.
 - **Doppio tocco nell'area vuota sotto la griglia** (in home, tra le ultime icone e la riga "Tutte le app") →
-  spegne lo schermo. Richiede una volta sola l'attivazione di Paper Launcher come **amministratore
-  dispositivo**: Android apre la schermata di sistema e spiega che il permesso (`force-lock`) serve
-  solo a bloccare lo schermo (nessun dato, nessuna password). Si gestisce da Aspetto →
-  **Doppio tocco in basso** (interruttore) e **Amministratore dispositivo** (Attiva / Disattiva).
-  La zona del doppio tocco è quella libera sotto l'ultima fila di icone: due tocchi entro 420 ms;
-  se l'amministratore non è attivo si apre la schermata di attivazione.
+  spegne lo schermo. Da Android 9 (S10+) serve attivare una volta il **servizio accessibilità** di
+  Paper Launcher (Aspetto → **Servizio accessibilità** → Attiva, oppure Impostazioni → Accessibilità →
+  Servizi scaricati → Paper Launcher): usa `GLOBAL_ACTION_LOCK_SCREEN`, lo stesso metodo di Olauncher.
+  Se il servizio non è attivo, il doppio tocco apre la schermata Accessibilità. Su Android 8 si usa
+  l'amministratore dispositivo (`force-lock`). Interruttore in Aspetto → **Doppio tocco in basso**
+  (due tocchi entro 420 ms).
 - **Tutte le app**: ricerca istantanea, griglia 4 colonne, indice A–Z sul bordo destro
   (tocco = scorri alla lettera), contatore, tasto Aspetto in alto a destra.
 - **Pressione lunga su un'app**: Apri · Sposta a sinistra / Sposta a destra (se fissata in home) ·
@@ -69,26 +69,24 @@ prova pulita: ha una firma diversa dalla release e non si aggiorna sopra di essa
 
 - In home: **due tocchi rapidi nell'area vuota sotto la griglia**, cioè sotto le righe di icone e
   sopra la riga "Tutte le app". Sulle tessere app il doppio tocco non spegne nulla (apre l'app).
-  Il doppio tocco è riconosciuto entro 420 ms (più permissivo dei 300 ms di sistema).
-  Se in home non c'è spazio vuoto (9 app fissate su schermo piccolo) la zona non esiste: togli un'app
-  fissata o disattiva schermo dai tasti laterali.
-- Prima volta: Android apre la schermata **Attiva amministratore dispositivo**; premi **Attiva**.
-  Il permesso richiesto è solo `force-lock` (blocco schermo): niente wipe, niente password, niente altro.
-  La stessa schermata è raggiungibile da Aspetto → **Amministratore dispositivo** → **Attiva**.
-- In Aspetto → **Doppio tocco in basso** si disattiva il gesto; **Amministratore dispositivo → Disattiva**
-  rimuove il permesso. Se l'amministratore non è attivo, il doppio tocco riapre la richiesta di sistema.
-- **Se lo schermo si spegne e si riaccende subito (lampo)**: è il gesto di sistema di One UI
-  **"Doppio tocco per attivare schermo"** (Impostazioni → Funzioni avanzate → Movimenti e gesti) che
-  reagisce agli stessi due tocchi. Dalla v0.5.2 lo spegnimento parte 350 ms dopo il secondo tocco per
-  lasciar scadere quella finestra; se il lampo dovesse ancora comparire, disattiva quel gesto di sistema.
-- **Cosa fare se il doppio tocco non risponde**: Aspetto → **Amministratore dispositivo** deve dire
-  **attivo** (se dice "non attivo" premi Attiva e conferma nella schermata di sistema);
-  **Doppio tocco in basso** deve essere acceso; il doppio tocco va fatto nell'area vuota (non su
-  un'icona). Se lo stato è attivo ma non spegne, e compare un avviso "Blocco schermo non disponibile",
-  manca solo l'attivazione dell'amministratore.
-- Su Android 12 un'app normale non può spegnere lo schermo: l'amministratore dispositivo (o un
-  servizio di accessibilità) è l'unica via. Il "Doppio tocco per spegnere lo schermo" di One UI
-  vale solo con One UI Home, non con launcher di terze parti.
+  Il doppio tocco è riconosciuto entro 420 ms. Se non c'è spazio vuoto (9 app fissate su schermo
+  piccolo) la zona non esiste: togli un'app fissata.
+- **Android 9+ (S10+) — servizio accessibilità**: attivalo una volta da Aspetto → **Servizio
+  accessibilità** → **Attiva** (apre Impostazioni → Accessibilità → Servizi scaricati →
+  **Paper Launcher** → Attiva). È lo stesso meccanismo di Olauncher su Android 9+:
+  `AccessibilityService.performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN)`. Il servizio è configurato
+  con `canRetrieveWindowContent="false"`, non gestisce eventi e non usa la rete: serve solo a
+  spegnere lo schermo. Se il servizio non è attivo, il doppio tocco mostra un avviso e apre la
+  schermata Accessibilità.
+- **Android 8 (API 26–27) — amministratore dispositivo**: `lockNow()` con politica `force-lock`
+  (Aspetto → Amministratore dispositivo → Attiva). Su Android 9+ questa via non è più usata: sulla
+  v0.5.x su S10+ lo schermo si riaccendeva subito con la schermata impostazioni in sottofondo.
+  L'amministratore eventualmente ancora attivo non dà fastidio; lo puoi togliere da Impostazioni →
+  Sicurezza → Amministratori dispositivo.
+- In Aspetto → **Doppio tocco in basso** si disattiva il gesto.
+- Il "Doppio tocco per attivare schermo" di One UI (Impostazioni → Funzioni avanzate → Movimenti e
+  gesti) può essere tenuto attivo: non è quello la causa del problema visto con la v0.5.x. Se lo
+  vuoi disattivare per altri motivi, il doppio tocco di Paper Launcher funziona lo stesso.
 
 ## Sfondi pronti (impostazione manuale)
 

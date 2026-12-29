@@ -1,5 +1,6 @@
 package it.andrerizzo.paperlauncher.ui.settings
 
+import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -57,8 +58,10 @@ fun SettingsScreen(prefs: Prefs, onBack: () -> Unit) {
     val context = LocalContext.current
 
     var adminActive by remember { mutableStateOf(ScreenLock.isAdminActive(context)) }
+    var accessibilityOn by remember { mutableStateOf(ScreenLock.isAccessibilityEnabled(context)) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         adminActive = ScreenLock.isAdminActive(context)
+        accessibilityOn = ScreenLock.isAccessibilityEnabled(context)
     }
 
     Column(
@@ -165,37 +168,69 @@ fun SettingsScreen(prefs: Prefs, onBack: () -> Unit) {
                 checked = prefs.doubleTapLock,
                 onCheckedChange = { enabled ->
                     prefs.updateDoubleTapLock(enabled)
-                    if (enabled && !ScreenLock.isAdminActive(context)) {
-                        ScreenLock.requestAdmin(context)
+                    if (enabled) {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                            if (!ScreenLock.isAccessibilityEnabled(context)) {
+                                ScreenLock.openAccessibilitySettings(context)
+                            }
+                        } else if (!ScreenLock.isAdminActive(context)) {
+                            ScreenLock.requestAdmin(context)
+                        }
                     }
                 }
             )
         }
 
-        SettingRow(
-            title = stringResource(R.string.settings_admin),
-            hint = stringResource(R.string.settings_admin_hint)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = stringResource(
-                        if (adminActive) R.string.settings_admin_active else R.string.settings_admin_inactive
-                    ),
-                    fontFamily = BookSerif,
-                    fontSize = 10.5.sp,
-                    color = if (adminActive) palette.inkSoft else palette.inkFaint
-                )
-                Spacer(Modifier.width(10.dp))
-                PillButton(
-                    label = stringResource(
-                        if (adminActive) R.string.action_deactivate else R.string.action_activate
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            SettingRow(
+                title = stringResource(R.string.settings_accessibility),
+                hint = stringResource(R.string.settings_accessibility_hint)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = stringResource(
+                            if (accessibilityOn) R.string.settings_admin_active else R.string.settings_admin_inactive
+                        ),
+                        fontFamily = BookSerif,
+                        fontSize = 10.5.sp,
+                        color = if (accessibilityOn) palette.inkSoft else palette.inkFaint
                     )
-                ) {
-                    if (adminActive) {
-                        ScreenLock.removeAdmin(context)
-                        adminActive = ScreenLock.isAdminActive(context)
-                    } else {
-                        ScreenLock.requestAdmin(context)
+                    Spacer(Modifier.width(10.dp))
+                    PillButton(
+                        label = stringResource(
+                            if (accessibilityOn) R.string.action_open else R.string.action_activate
+                        )
+                    ) {
+                        ScreenLock.openAccessibilitySettings(context)
+                    }
+                }
+            }
+        } else {
+            SettingRow(
+                title = stringResource(R.string.settings_admin),
+                hint = stringResource(R.string.settings_admin_hint)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = stringResource(
+                            if (adminActive) R.string.settings_admin_active else R.string.settings_admin_inactive
+                        ),
+                        fontFamily = BookSerif,
+                        fontSize = 10.5.sp,
+                        color = if (adminActive) palette.inkSoft else palette.inkFaint
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    PillButton(
+                        label = stringResource(
+                            if (adminActive) R.string.action_deactivate else R.string.action_activate
+                        )
+                    ) {
+                        if (adminActive) {
+                            ScreenLock.removeAdmin(context)
+                            adminActive = ScreenLock.isAdminActive(context)
+                        } else {
+                            ScreenLock.requestAdmin(context)
+                        }
                     }
                 }
             }

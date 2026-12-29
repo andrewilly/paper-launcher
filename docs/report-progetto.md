@@ -327,3 +327,43 @@ Verifica chiesta all'utente: (1) con v0.5.2 il lampo sparisce? (2) in subordine,
 di sistema "Doppio tocco per attivare schermo": se il lampo sparisce è conferma della causa.
 Versione 0.5.2 (versionCode 7).
 
+## 18. Fix v0.6.0 — 29/12/2026
+
+Segnalazione utente (con v0.5.2 installata): lo schermo rimane acceso, il lampo resta e "in sottofondo
+si apre la finestra impostazioni"; l'utente ha anche disattivato "Doppio tocco per attivare schermo"
+di One UI senza cambiamenti. Domanda esplicita: controllare come fa Olauncher.
+
+Analisi del sorgente di Olauncher (`tanujnotes/Olauncher`, master, 29/12/2026):
+
+- su Android 9+ (API 28+, quindi anche il S10+ con Android 12) Olauncher NON usa
+  `DevicePolicyManager.lockNow()`: usa un `AccessibilityService` (`helper/MyAccessibilityService.kt`)
+  che su evento click di una view segnaposto (`FrameLayout` 1 dp con `contentDescription`) chiama
+  `performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN)`;
+- l'amministratore dispositivo (`lockNow()`) resta solo per API < 28 (`lockPhone()`);
+- in Impostazioni il toggle verifica `isAccessServiceEnabled()` leggendo
+  `Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES` e apre `Settings.ACTION_ACCESSIBILITY_SETTINGS`;
+- quindi il sintomo sul S10+ (lampo + finestra dell'amministratore) è coerente con il fallimento di
+  `lockNow()` sul dispositivo, non col gesto One UI: `lockNow()` non riusciva, il codice chiamava
+  `requestAdmin()` che apriva la schermata di attivazione (riaccende il display e resta in sottofondo),
+  e il "lampo" era quello. La precedente ipotesi (conflitto col gesto di sistema, ritardo 350 ms)
+  era sbagliata; l'ipotesi era presentata come tale ma la ricerca web l'aveva indirizzata male.
+
+Implementazione v0.6.0:
+
+- `admin/LockAccessibilityService.kt`: `AccessibilityService` con istanza statica e
+  `performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN)` (API 28+); `onAccessibilityEvent` vuoto;
+  `res/xml/lock_accessibility_service.xml` con `typeWindowStateChanged`, `feedbackGeneric`, `flagDefault`,
+  `canRetrieveWindowContent="false"`; `<service>` nel manifest con `BIND_ACCESSIBILITY_SERVICE`,
+  `exported="false"` e meta-data `android.accessibilityservice`.
+- `ScreenLock.isAccessibilityEnabled()` (legge `ACCESSIBILITY_ENABLED` +
+  `ENABLED_ACCESSIBILITY_SERVICES`, confronto `flattenToString`/`flattenToShortString`) e
+  `openAccessibilitySettings()` (`ACTION_ACCESSIBILITY_SETTINGS`).
+- `LauncherRoot.onDoubleTapEmpty` → `lockScreenOrAsk(context)`: API ≥ 28 → `LockAccessibilityService.lockScreen()`;
+  se non pronto avvisa (`accessibility_needed`) e apre Accessibilità; API < 28 → admin `lockNow()` /
+  `requestAdmin()`. Rimosso il ritardo di 350 ms e la coroutine.
+- Aspetto: su API ≥ 28 la riga "Amministratore dispositivo" è sostituita da "Servizio accessibilità"
+  (stato attivo/non attivo, pulsante Attiva/Apri); su API < 28 resta la riga admin. Lo switch
+  "Doppio tocco in basso" quando acceso apre Accessibilità (API ≥ 28) o la richiesta admin (API < 28).
+- Versione 0.6.0 (versionCode 8). Da far provare all'utente: attivare il servizio accessibilità e
+  fare doppio tocco; il gesto One UI può restare attivo (non era la causa).
+
