@@ -66,18 +66,6 @@ fun HomeScreen(
     val currentOnDoubleTapEmpty by rememberUpdatedState(onDoubleTapEmpty)
     var lastTapUptime by remember { mutableStateOf(0L) }
 
-    var now by remember { mutableStateOf(LocalDateTime.now()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            now = LocalDateTime.now()
-            delay(1_000L)
-        }
-    }
-    val timeText = now.format(DateTimeFormatter.ofPattern("HH:mm"))
-    val dateText = now
-        .format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ITALIAN))
-        .uppercase(Locale.ITALIAN)
-
     val homeApps = remember(apps, prefs.pinned) {
         if (prefs.pinned.isEmpty()) {
             apps.take(6)
@@ -97,37 +85,12 @@ fun HomeScreen(
     ) {
         Spacer(Modifier.height(36.dp))
 
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = dateText,
-                fontFamily = BookSerif,
-                fontSize = (11.5f * scale).sp,
-                letterSpacing = 2.2.sp,
-                color = palette.inkSoft,
-                modifier = Modifier.combinedClickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClickLabel = stringResource(R.string.action_open_calendar),
-                    onClick = onOpenCalendar,
-                    onLongClick = onOpenSettings
-                )
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = timeText,
-                fontFamily = BookSerif,
-                fontSize = (62f * scale).sp,
-                lineHeight = (62f * scale).sp,
-                color = palette.ink,
-                modifier = Modifier.combinedClickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClickLabel = stringResource(R.string.action_open_alarms),
-                    onClick = onOpenClock,
-                    onLongClick = onOpenSettings
-                )
-            )
-        }
+        HomeHero(
+            scale = scale,
+            onOpenCalendar = onOpenCalendar,
+            onOpenClock = onOpenClock,
+            onOpenSettings = onOpenSettings
+        )
 
         Spacer(Modifier.height(22.dp))
         Box(
@@ -215,6 +178,68 @@ fun HomeScreen(
                 .fillMaxWidth()
                 .clickable(onClick = onOpenDrawer)
                 .padding(vertical = 10.dp)
+        )
+    }
+}
+
+/**
+ * Data e ora della home, isolate in un Composable a sé: il tick avviene sul cambio di minuto
+ * (60 aggiornamenti/ora invece di 3600) e la ricomposizione resta confinata a questo blocco,
+ * invece di rifare l'intera home ogni secondo.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun HomeHero(
+    scale: Float,
+    onOpenCalendar: () -> Unit,
+    onOpenClock: () -> Unit,
+    onOpenSettings: () -> Unit
+) {
+    val palette = LocalPaper.current
+    var now by remember { mutableStateOf(LocalDateTime.now()) }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            now = LocalDateTime.now()
+            val wait = 60_000L - (System.currentTimeMillis() % 60_000L) + 100L
+            delay(wait)
+        }
+    }
+
+    val timeText = now.format(DateTimeFormatter.ofPattern("HH:mm"))
+    val dateText = now
+        .format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ITALIAN))
+        .uppercase(Locale.ITALIAN)
+
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            text = dateText,
+            fontFamily = BookSerif,
+            fontSize = (11.5f * scale).sp,
+            letterSpacing = 2.2.sp,
+            color = palette.inkSoft,
+            modifier = Modifier.combinedClickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClickLabel = stringResource(R.string.action_open_calendar),
+                onClick = onOpenCalendar,
+                onLongClick = onOpenSettings
+            )
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = timeText,
+            fontFamily = BookSerif,
+            fontSize = (62f * scale).sp,
+            lineHeight = (62f * scale).sp,
+            color = palette.ink,
+            modifier = Modifier.combinedClickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClickLabel = stringResource(R.string.action_open_alarms),
+                onClick = onOpenClock,
+                onLongClick = onOpenSettings
+            )
         )
     }
 }

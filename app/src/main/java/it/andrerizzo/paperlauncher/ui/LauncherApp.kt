@@ -44,6 +44,7 @@ import it.andrerizzo.paperlauncher.admin.ScreenLock
 import it.andrerizzo.paperlauncher.data.AppEntry
 import it.andrerizzo.paperlauncher.data.AppRepository
 import it.andrerizzo.paperlauncher.settings.Prefs
+import it.andrerizzo.paperlauncher.ui.battery.BatteryScreen
 import it.andrerizzo.paperlauncher.ui.drawer.DrawerScreen
 import it.andrerizzo.paperlauncher.ui.home.HomeScreen
 import it.andrerizzo.paperlauncher.ui.settings.SettingsScreen
@@ -54,7 +55,7 @@ import it.andrerizzo.paperlauncher.wallpaper.SystemWallpaper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-enum class LauncherScreen { HOME, DRAWER, SETTINGS }
+enum class LauncherScreen { HOME, DRAWER, SETTINGS, BATTERY }
 
 /**
  * Spegne lo schermo col metodo adatto all'API (come Olauncher):
@@ -123,7 +124,12 @@ fun LauncherRoot(prefs: Prefs) {
     }
 
     BackHandler(enabled = true) {
-        if (screen != LauncherScreen.HOME) screen = LauncherScreen.HOME
+        screen = when (screen) {
+            LauncherScreen.HOME -> LauncherScreen.HOME
+            LauncherScreen.DRAWER -> LauncherScreen.HOME
+            LauncherScreen.SETTINGS -> LauncherScreen.HOME
+            LauncherScreen.BATTERY -> LauncherScreen.SETTINGS
+        }
     }
 
     Box(
@@ -168,7 +174,16 @@ fun LauncherRoot(prefs: Prefs) {
 
             LauncherScreen.SETTINGS -> SettingsScreen(
                 prefs = prefs,
-                onBack = { screen = LauncherScreen.HOME }
+                onBack = { screen = LauncherScreen.HOME },
+                onOpenBattery = { screen = LauncherScreen.BATTERY }
+            )
+
+            LauncherScreen.BATTERY -> BatteryScreen(
+                prefs = prefs,
+                apps = appsState.value,
+                onBack = { screen = LauncherScreen.SETTINGS },
+                onOpenApp = { launchApp(context, it) },
+                onOpenAppInfo = { openAppInfo(context, it) }
             )
         }
     }

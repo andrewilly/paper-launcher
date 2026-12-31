@@ -8,7 +8,7 @@ funziona da Android 8 (API 26).
 
 Licenza **GPL-3.0** (`LICENSE`). Nessuna rete, nessun permesso runtime, nessun tracker.
 
-## Cosa fa (v0.7.0)
+## Cosa fa (v0.8.0)
 
 - **Home predefinita**: intent-filter `HOME` + `MAIN` + `DEFAULT` + `LAUNCHER`, `singleTask`.
 - **Home**: data in maiuscoletto e orologio serif; griglia 3×3 o 4×4; fino a 9 app preferite
@@ -37,6 +37,12 @@ Licenza **GPL-3.0** (`LICENSE`). Nessuna rete, nessun permesso runtime, nessun t
   quello salvato prima), dimensione testo, colonne della home,
   etichette sotto le icone, animazioni (indice A–Z), app nascoste con ripristino,
   e voce **Launcher predefinito → Apri** che porta alla schermata di sistema per scegliere l'app Home.
+- **Batteria** (Aspetto → **Batteria**): livello, in carica/in uso, temperatura, salute, tensione e stato
+  del Risparmio energetico di sistema; pillole verso **Risparmio energetico**, **Uso batteria**
+  (Mantenimento dispositivo Samsung / Device care) e **Accesso ai dati di utilizzo**.
+  Con l'accesso ai dati di utilizzo concesso a mano (Impostazioni → Accesso ai dati di utilizzo):
+  **App più usate nelle ultime 24 ore** per tempo in primo piano (non mAh). Nessun servizio in
+  background: letture solo a schermata aperta.
 - **Icone**: 20 icone line-art proprietarie (VectorDrawable 24×24, tratto 1.45) mappate su 45 package
   Samsung/Google/comuni (`IconMap.kt`). Per tutte le altre app: icona di sistema in scala di grigi,
   oppure l'iniziale del nome se il sistema non la fornisce.
@@ -117,6 +123,20 @@ Link diretto al file (da aprire o salvare):
 Con l'aggiornamento v0.4.0 l'opzione in-app usa un bitmap a piena risoluzione dello schermo
 (prima era 64×64, e One UI lo applicava solo a una porzione di schermo).
 
+## Batteria (v0.8.0)
+
+- Aspetto → **Batteria** apre la schermata: percentuale grande, "in carica / in uso", Temperatura,
+  Salute batteria, Tensione, stato del **Risparmio energetico** di sistema.
+- Tre scorciatoie: **Risparmio energetico** (`ACTION_BATTERY_SAVER_SETTINGS`), **Uso batteria**
+  (avvia Samsung Device care `com.samsung.android.lool`), **Accesso ai dati di utilizzo**
+  (`ACTION_USAGE_ACCESS_SETTINGS`).
+- **App più usate (24 h)**: serve il consenso *Accesso ai dati di utilizzo* (Impostazioni → Accesso ai
+  dati di utilizzo → Paper Launcher), concesso a mano; senza consenso la schermata mostra la guida.
+  Tocco su una riga = apre l'app (o l'Info app se non ha icona); **Aggiorna** ricalcola.
+  È **tempo in primo piano**, non consumo in mAh (quello ce l'ha solo il sistema).
+- Nessun servizio, nessun wakelock, nessun polling: il broadcast batteria è registrato solo mentre la
+  schermata Batteria è aperta. L'opzione C del report (toggle via ADB) non è stata implementata.
+
 ## Aggiornamenti (perché prima dava errore e come è risolto)
 
 Fino alla v0.2.0 l'APK era firmato con la chiave debug generata al volo a ogni run di CI:
@@ -158,6 +178,7 @@ compila debug e release e pubblica due artifact (`paper-launcher-debug`,
   - `ui/home/HomeScreen.kt` — data, orologio, griglia, piede
   - `ui/drawer/DrawerScreen.kt` — ricerca, griglia, indice A–Z
   - `ui/settings/SettingsScreen.kt` — pannello Aspetto
+  - `ui/battery/BatteryScreen.kt` + `BatteryState.kt` + `UsageAggregator.kt` — schermata Batteria, lettura da BatteryManager, top app 24 h
   - `ui/Components.kt` — tessera app, icone, riga impostazioni
   - `ui/theme/PaperTheme.kt` — palette Carta/Inchiostro, serif
   - `data/AppRepository.kt` — elenco app da PackageManager, cache icone
@@ -173,6 +194,16 @@ compila debug e release e pubblica due artifact (`paper-launcher-debug`,
 - `preview/` — mockup HTML interattivo e anteprime PNG
 - `wallpapers/` — sfondi pronti color carta/inchiostro per S10+ (PNG 1440×3040 e 1080×2280)
 - `docs/` — report di progetto e ricerca GitHub
+
+## Consumi e risorse (v0.8.0)
+
+- La home non si ricompone più ogni secondo: data/ora vivono in un Composable isolato (`HomeHero`) che
+  si aggiorna al **cambio di minuto** (60 tick/ora invece di 3600). Griglia, icone e gesture non vengono
+  ridisegnate al cambio d'ora.
+- Release con **R8 + rimozione risorse**: APK più piccolo e meno memoria a runtime.
+- Zero servizi in background, zero wakelock, zero timer periodici; receiver di pacchetto e batteria
+  registrati solo finché servono (Activity / schermata aperta).
+- Tema **Inchiostro** consigliato su OLED: la carta piena `#F4EFE4` consuma più della media.
 
 ## Licenza
 

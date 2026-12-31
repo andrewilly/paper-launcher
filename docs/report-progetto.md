@@ -409,3 +409,40 @@ Correzioni in `ui/SystemIntents.kt` (ora tutte le funzioni `openX` tornano `Bool
 - Versione 0.7.0 (versionCode 10). **Non fatti** (erano "solo se richiesti"): profili di lettura,
   drag & drop del riordino. Icone non toccate (scelta dell'utente).
 
+
+## 21. v0.8.0 — 31/12/2026: schermata Batteria (A+B) e ottimizzazioni risorse
+
+Approvato dall'utente: opzioni A e B del report batteria (`docs/report-batteria.md`); C (toggle via
+ADB) non fatta per ora; elenco consumatori su **ultime 24 ore**.
+
+Codice nuovo:
+- `ui/battery/BatteryState.kt`: `BatteryState` + `readBattery` da `ACTION_BATTERY_CHANGED`
+  (livello/scala, plugged, temperatura in decimi, tensione mV, salute, `isPowerSaveMode`);
+  `rememberBatteryState()` registra il receiver sticky solo per la durata del Composable;
+  `formatTemperature` (decimi → "31 °C") e `formatVoltage` (mV → "4,18 V", Locale.ITALIAN).
+- `ui/battery/UsageAggregator.kt`: logica pura `topConsumers` (somma per package, esclude l'app stessa,
+  scarta < 60 s, ordina, max 8) e `formatDuration`; `hasUsageAccess` via AppOps
+  `OPSTR_GET_USAGE_STATS`; `loadTopConsumers` con `UsageStatsManager.queryAndAggregateUsageStats`
+  su `now-24h .. now`.
+- `ui/battery/BatteryScreen.kt`: schermata stile carta/inchiostro (percentuale 60 sp, stato in carica/in uso,
+  righe con `SettingRow`, pillole Apri/Attiva/Aggiorna, elenco app più usate con etichetta e durata,
+  tocco = apri app oppure Info app, nota "tempo in primo piano, non mAh"); ricalcolo su Aggiorna e su
+  `ON_RESUME` (ritorno dalle impostazioni di sistema).
+- `SystemIntents`: `openBatterySaverSettings` (`ACTION_BATTERY_SAVER_SETTINGS`), `openDeviceCare`
+  (`com.samsung.android.lool` via launch intent + fallback), `openUsageAccessSettings`
+  (`ACTION_USAGE_ACCESS_SETTINGS`).
+- `PillButton` spostato da SettingsScreen a Components (pubblico). Aspetto: riga "Batteria → Apri".
+  `LauncherScreen.BATTERY`; BackHandler: Batteria → Aspetto, Drawer/Aspetto → Home.
+- Manifest: `PACKAGE_USAGE_STATS` con `tools:ignore="ProtectedPermissions"`.
+- Test nuovi: `BatteryFormatTest`, `UsageAggregatorTest` (aggregazione, filtro proprio package, soglia,
+  limite, durate).
+
+Ottimizzazioni risorse/batteria:
+- `HomeScreen`: data/ora estratte in `HomeHero`; tick sul cambio di minuto
+  (`60_000 - System.currentTimeMillis() % 60_000 + 100`): niente più ricomposizione della home ogni
+  secondo (60 tick/h invece di 3600), confinata al blocco orologio.
+- Release: `isMinifyEnabled = true` + `isShrinkResources = true` (R8 + shrink risorse).
+- Ricognizione: zero servizi, zero wakelock, zero timer periodici; receiver pacchetti (activity) e
+  batteria (schermata) già a vita limitata; cache icone `LruCache(96)` esistente.
+
+Versione 0.8.0 (versionCode 11).

@@ -4,6 +4,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -190,6 +192,24 @@ fun CircleIconButton(
     ) {
         VectorIcon(drawableRes = iconRes, size = iconSize, tint = palette.ink)
     }
+}
+
+/** Pulsante "a pillola" hairline usato in Aspetto e Batteria (Apri, Attiva, Aggiorna…). */
+@Composable
+fun PillButton(label: String, onClick: () -> Unit) {
+    val palette = LocalPaper.current
+    Text(
+        text = label,
+        fontFamily = BookSerif,
+        fontSize = 10.sp,
+        letterSpacing = 0.8.sp,
+        color = palette.ink,
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .border(1.dp, palette.ruleStrong, RoundedCornerShape(50))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 5.dp)
+    )
 }
 
 /** Riga di impostazioni con titolo, suggerimento opzionale e controllo a destra. */

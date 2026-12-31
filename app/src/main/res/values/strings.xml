@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Paper Launcher</string>
-    <string name="app_version">0.7.0</string>
+    <string name="app_version">0.8.0</string>
 
     <string name="all_apps">Tutte le app</string>
     <string name="search_hint">Cerca un\'app…</string>
@@ -38,6 +38,37 @@
 
     <string name="settings_default_launcher">Launcher predefinito</string>
     <string name="settings_default_launcher_hint">scegli Paper Launcher come app Home</string>
+
+    <string name="settings_battery">Batteria</string>
+    <string name="settings_battery_hint">livello, consumi, risparmio energetico</string>
+    <string name="battery_title">Batteria</string>
+    <string name="battery_in_charge">in carica</string>
+    <string name="battery_in_use">in uso</string>
+    <string name="battery_temperature">Temperatura</string>
+    <string name="battery_health">Salute batteria</string>
+    <string name="battery_voltage">Tensione</string>
+    <string name="battery_power_save">Risparmio energetico</string>
+    <string name="battery_power_save_hint">interruttore di sistema</string>
+    <string name="battery_power_save_on">attivo</string>
+    <string name="battery_power_save_off">non attivo</string>
+    <string name="battery_device_care">Uso batteria</string>
+    <string name="battery_device_care_hint">Mantenimento dispositivo Samsung</string>
+    <string name="battery_usage_access">Accesso ai dati di utilizzo</string>
+    <string name="battery_usage_access_hint">per vedere le app più usate (24 h)</string>
+    <string name="battery_usage_granted">concesso</string>
+    <string name="battery_usage_denied">non concesso</string>
+    <string name="battery_top_apps">App più usate (24 h)</string>
+    <string name="battery_usage_hint">Attiva l\'accesso ai dati di utilizzo per vedere le app più usate nelle ultime 24 ore.</string>
+    <string name="battery_usage_empty">Nessun utilizzo registrato nelle ultime 24 ore</string>
+    <string name="battery_usage_note">Tempo in primo piano, non consumo in mAh</string>
+    <string name="battery_refresh">Aggiorna</string>
+    <string name="battery_health_good">Buona</string>
+    <string name="battery_health_overheat">Surriscaldata</string>
+    <string name="battery_health_dead">Da sostituire</string>
+    <string name="battery_health_over_voltage">Sovratensione</string>
+    <string name="battery_health_cold">Fredda</string>
+    <string name="battery_health_failure">Guasta</string>
+    <string name="battery_health_unknown">Sconosciuta</string>
 
     <string name="settings_double_tap_lock">Doppio tocco in basso</string>
     <string name="settings_double_tap_lock_hint">spegne lo schermo toccando due volte sotto la griglia</string>

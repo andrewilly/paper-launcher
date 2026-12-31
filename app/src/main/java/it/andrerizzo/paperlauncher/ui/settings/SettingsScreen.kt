@@ -44,6 +44,7 @@ import it.andrerizzo.paperlauncher.settings.Prefs
 import it.andrerizzo.paperlauncher.settings.THEME_INK
 import it.andrerizzo.paperlauncher.settings.THEME_PAPER
 import it.andrerizzo.paperlauncher.ui.CircleIconButton
+import it.andrerizzo.paperlauncher.ui.PillButton
 import it.andrerizzo.paperlauncher.ui.SettingRow
 import it.andrerizzo.paperlauncher.ui.openHomeSettings
 import it.andrerizzo.paperlauncher.ui.theme.BookSerif
@@ -51,7 +52,7 @@ import it.andrerizzo.paperlauncher.ui.theme.LocalPaper
 import it.andrerizzo.paperlauncher.ui.theme.PaperPalette
 
 @Composable
-fun SettingsScreen(prefs: Prefs, onBack: () -> Unit) {
+fun SettingsScreen(prefs: Prefs, onBack: () -> Unit, onOpenBattery: () -> Unit) {
     val palette = LocalPaper.current
     val scale = prefs.fontScale
     val scroll = rememberScrollState()
@@ -236,6 +237,13 @@ fun SettingsScreen(prefs: Prefs, onBack: () -> Unit) {
             }
         }
 
+        SettingRow(
+            title = stringResource(R.string.settings_battery),
+            hint = stringResource(R.string.settings_battery_hint)
+        ) {
+            PillButton(label = stringResource(R.string.action_open), onClick = onOpenBattery)
+        }
+
         SettingRow(title = stringResource(R.string.settings_labels)) {
             PaperSwitch(checked = prefs.showLabels, onCheckedChange = { prefs.updateShowLabels(it) })
         }
@@ -319,23 +327,6 @@ private fun Segmented(options: List<String>, selectedIndex: Int, onSelect: (Int)
             )
         }
     }
-}
-
-@Composable
-private fun PillButton(label: String, onClick: () -> Unit) {
-    val palette = LocalPaper.current
-    Text(
-        text = label,
-        fontFamily = BookSerif,
-        fontSize = 10.sp,
-        letterSpacing = 0.8.sp,
-        color = palette.ink,
-        modifier = Modifier
-            .clip(RoundedCornerShape(50))
-            .border(1.dp, palette.ruleStrong, RoundedCornerShape(50))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 5.dp)
-    )
 }
 
 @Composable

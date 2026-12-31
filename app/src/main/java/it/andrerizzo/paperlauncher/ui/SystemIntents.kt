@@ -80,6 +80,44 @@ internal fun openCalendar(context: Context): Boolean {
     return startFirst(context, candidates)
 }
 
+/** Apre Impostazioni → Batteria → Risparmio energetico. */
+internal fun openBatterySaverSettings(context: Context): Boolean {
+    return startFirst(
+        context,
+        listOf(
+            Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+    )
+}
+
+/**
+ * Apre Samsung Device care ("Mantenimento dispositivo", com.samsung.android.lool) e, se non c'è,
+ * ripiega su Impostazioni → Risparmio energetico.
+ */
+internal fun openDeviceCare(context: Context): Boolean {
+    val candidates = ArrayList<Intent>()
+    context.packageManager.getLaunchIntentForPackage("com.samsung.android.lool")?.let { launch ->
+        candidates += launch.addFlags(
+            Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED
+        )
+    }
+    candidates += Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    candidates += Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    return startFirst(context, candidates)
+}
+
+/** Apre Impostazioni → Accesso ai dati di utilizzo (serve per PACKAGE_USAGE_STATS). */
+internal fun openUsageAccessSettings(context: Context): Boolean {
+    return startFirst(
+        context,
+        listOf(
+            Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+    )
+}
+
 /** Apre la schermata di sistema per scegliere l'app Home predefinita. */
 internal fun openHomeSettings(context: Context): Boolean {
     return startFirst(
