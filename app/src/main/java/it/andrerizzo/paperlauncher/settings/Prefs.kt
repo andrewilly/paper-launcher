@@ -126,6 +126,13 @@ class Prefs(context: Context) {
         sp.edit().remove(KEY_HIDDEN).apply()
     }
 
+    /** Timestamp (ms) dell'ultimo controllo aggiornamenti su GitHub. */
+    fun lastUpdateCheck(): Long = sp.getLong(KEY_LAST_UPDATE_CHECK, 0L)
+
+    fun setLastUpdateCheck(value: Long) {
+        sp.edit().putLong(KEY_LAST_UPDATE_CHECK, value).apply()
+    }
+
     companion object {
         const val MIN_SCALE = 0.85f
         const val MAX_SCALE = 1.25f
@@ -137,6 +144,7 @@ class Prefs(context: Context) {
         private const val KEY_ANIMATIONS = "animations"
         private const val KEY_PAPER_WALLPAPER = "paper_wallpaper"
         private const val KEY_DOUBLE_TAP_LOCK = "double_tap_lock"
+        private const val KEY_LAST_UPDATE_CHECK = "last_update_check"
         private const val KEY_HIDDEN = "hidden_apps"
         private const val KEY_PINNED_ORDER = "pinned_order"
         private const val KEY_PINNED_LEGACY = "pinned_apps"

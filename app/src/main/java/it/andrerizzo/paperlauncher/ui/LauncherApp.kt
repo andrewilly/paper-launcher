@@ -52,12 +52,17 @@ import it.andrerizzo.paperlauncher.ui.settings.SettingsScreen
 import it.andrerizzo.paperlauncher.ui.theme.BookSerif
 import it.andrerizzo.paperlauncher.ui.theme.LocalPaper
 import it.andrerizzo.paperlauncher.ui.theme.PaperPalette
+import it.andrerizzo.paperlauncher.updates.UpdateChecker
+import it.andrerizzo.paperlauncher.updates.UpdateInfo
 import it.andrerizzo.paperlauncher.wallpaper.SystemWallpaper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 enum class LauncherScreen { HOME, DRAWER, SETTINGS, BATTERY }
+
+/** Intervallo minimo tra due controlli automatici degli aggiornamenti su GitHub. */
+private const val UPDATE_CHECK_INTERVAL_MS = 24L * 60L * 60L * 1000L
 
 /**
  * Spegne lo schermo col metodo adatto all'API (come Olauncher):
@@ -91,6 +96,7 @@ fun LauncherRoot(prefs: Prefs) {
     val appsState = remember { mutableStateOf<List<AppEntry>>(emptyList()) }
     var actionTarget by remember { mutableStateOf<AppEntry?>(null) }
     val scope = rememberCoroutineScope()
+    val availableUpdate = remember { mutableStateOf<UpdateInfo?>(null) }
 
     val hidden = prefs.hidden
 
@@ -106,6 +112,16 @@ fun LauncherRoot(prefs: Prefs) {
             } else {
                 SystemWallpaper.restorePrevious(context)
             }
+        }
+    }
+
+    // Aggiornamenti: al massimo una richiesta HTTP ogni 24 ore, all'avvio del launcher.
+    LaunchedEffect(Unit) {
+        val now = System.currentTimeMillis()
+        if (now - prefs.lastUpdateCheck() > UPDATE_CHECK_INTERVAL_MS) {
+            val info = withContext(Dispatchers.IO) { UpdateChecker.checkForUpdate(context) }
+            prefs.setLastUpdateCheck(System.currentTimeMillis())
+            availableUpdate.value = info
         }
     }
 
@@ -182,7 +198,9 @@ fun LauncherRoot(prefs: Prefs) {
             LauncherScreen.SETTINGS -> SettingsScreen(
                 prefs = prefs,
                 onBack = { screen = LauncherScreen.HOME },
-                onOpenBattery = { screen = LauncherScreen.BATTERY }
+                onOpenBattery = { screen = LauncherScreen.BATTERY },
+                availableUpdate = availableUpdate.value,
+                onAvailableUpdate = { availableUpdate.value = it }
             )
 
             LauncherScreen.BATTERY -> BatteryScreen(

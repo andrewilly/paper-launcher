@@ -470,3 +470,41 @@ Valutati e NON adottati (con motivo):
   dell'utente; unica leva di risparmio energetico di sistema rimasta.
 
 Versione 0.8.1 (versionCode 12).
+
+## 23. v0.9.0 — 31/12/2026: aggiornamento automatico dai GitHub Releases
+
+Richiesta utente: procedura di aggiornamento automatico appena disponibile una nuova versione nel repo.
+
+Implementazione:
+- `updates/VersionCompare.kt` (puro): `parse` e `isNewer` numerico segmento per segmento (prefisso `v`
+  ignorato). Test: `VersionCompareTest`.
+- `updates/UpdateChecker.kt`:
+  - `checkForUpdate(context)`: GET `api.github.com/repos/andrewilly/paper-launcher/releases/latest` con
+    `HttpURLConnection`, `Accept: application/vnd.github+json`, `User-Agent: PaperLauncher`, timeout 8 s;
+    legge `tag_name` e l'asset `paper-launcher-*.apk` (`browser_download_url`); ritorna `UpdateInfo` solo
+    se `isNewer(tag, versionName installata)`. Errori → null, mai eccezioni propagate.
+  - `downloadApk(context, info)`: GET dell'APK, salva in `cacheDir/updates/paper-launcher-<ver>.apk`, pulisce
+    i vecchi file, sanità minima 1 MB; timeout 15/30 s.
+  - `hasSameSignature(context, apkFile)`: confronta `signingInfo.apkContentsSigners` dell'APK con quelli
+    dell'app (API ≥ 28) per un errore chiaro prima dell'installer.
+  - `UpdateInstaller`: `canRequestPackageInstalls`, `openInstallPermissionSettings`
+    (`ACTION_MANAGE_UNKNOWN_APP_SOURCES` sul nostro package), `installApk` con `FileProvider`
+    (authority `${applicationId}.fileprovider`, `res/xml/file_paths.xml` su `cache-path updates/`),
+    intent `ACTION_VIEW` type `application/vnd.android.package-archive` con grant URI.
+- Manifest: `INTERNET`, `REQUEST_INSTALL_PACKAGES`, `<provider>` FileProvider.
+- `Prefs`: `lastUpdateCheck()` / `setLastUpdateCheck()` (chiave `last_update_check`).
+- `LauncherApp`: `LaunchedEffect(Unit)` all'avvio del launcher → se sono passate > 24 h dall'ultimo
+  controllo, `UpdateChecker.checkForUpdate` su `Dispatchers.IO`, salva il timestamp, espone
+  `availableUpdate` a SettingsScreen.
+- `SettingsScreen`: nuova riga "Aggiornamenti": hint dinamico (versione/controllo/aggiornamento
+  disponibile/scaricamento/esiti) e pillola "Cerca" o "Scarica e installa"; controllo manuale forza la
+  richiesta; installazione su `Dispatchers.IO`, poi installer di sistema. Stato locale
+  `checking`/`downloading`/`updateMessageRes`.
+- Stringhe nuove (settings_updates, update_*). Versione 0.9.0 (versionCode 13).
+- README aggiornato: "nessuna rete" → "rete solo per controllo aggiornamenti (max 1 richiesta/24 h) e
+  download APK"; nuova sezione "Aggiornamenti dell'app (v0.9.0)", struttura e "Consumi e risorse" aggiornati.
+
+Limiti dichiarati: Android non consente l'installazione silenziosa da app normali (serve device owner/root):
+il controllo e il download sono automatici, la conferma finale nell'installer di sistema è dell'utente;
+al primo uso serve il permesso "Installa app sconosciute" per Paper Launcher. **Non provato su device**
+(rete, download, installer, FileProvider da verificare sul S10+).

@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,9 +51,21 @@ import it.andrerizzo.paperlauncher.ui.openHomeSettings
 import it.andrerizzo.paperlauncher.ui.theme.BookSerif
 import it.andrerizzo.paperlauncher.ui.theme.LocalPaper
 import it.andrerizzo.paperlauncher.ui.theme.PaperPalette
+import it.andrerizzo.paperlauncher.updates.UpdateChecker
+import it.andrerizzo.paperlauncher.updates.UpdateInfo
+import it.andrerizzo.paperlauncher.updates.UpdateInstaller
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
-fun SettingsScreen(prefs: Prefs, onBack: () -> Unit, onOpenBattery: () -> Unit) {
+fun SettingsScreen(
+    prefs: Prefs,
+    onBack: () -> Unit,
+    onOpenBattery: () -> Unit,
+    availableUpdate: UpdateInfo?,
+    onAvailableUpdate: (UpdateInfo?) -> Unit
+) {
     val palette = LocalPaper.current
     val scale = prefs.fontScale
     val scroll = rememberScrollState()
@@ -63,6 +76,59 @@ fun SettingsScreen(prefs: Prefs, onBack: () -> Unit, onOpenBattery: () -> Unit) 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         adminActive = ScreenLock.isAdminActive(context)
         accessibilityOn = ScreenLock.isAccessibilityEnabled(context)
+    }
+
+    // --- Aggiornamenti (GitHub Releases) ---
+    val scope = rememberCoroutineScope()
+    val currentVersion = remember { UpdateChecker.currentVersion(context) }
+    var checking by remember { mutableStateOf(false) }
+    var downloading by remember { mutableStateOf(false) }
+    var updateMessageRes by remember { mutableStateOf<Int?>(null) }
+
+    fun runUpdateCheck() {
+        if (checking || downloading) return
+        checking = true
+        updateMessageRes = null
+        scope.launch {
+            val info = withContext(Dispatchers.IO) { UpdateChecker.checkForUpdate(context) }
+            prefs.setLastUpdateCheck(System.currentTimeMillis())
+            onAvailableUpdate(info)
+            checking = false
+            if (info == null) updateMessageRes = R.string.update_uptodate
+        }
+    }
+
+    fun startUpdateInstall(info: UpdateInfo) {
+        if (downloading) return
+        if (!UpdateInstaller.canRequestPackageInstalls(context)) {
+            UpdateInstaller.openInstallPermissionSettings(context)
+            updateMessageRes = R.string.update_permission_needed
+            return
+        }
+        downloading = true
+        updateMessageRes = null
+        scope.launch {
+            val outcomeRes = withContext(Dispatchers.IO) {
+                val file = UpdateChecker.downloadApk(context, info)
+                when {
+                    file == null -> R.string.update_download_failed
+                    !UpdateChecker.hasSameSignature(context, file) -> R.string.update_signature_failed
+                    UpdateInstaller.installApk(context, file) -> R.string.update_launched
+                    else -> R.string.update_download_failed
+                }
+            }
+            downloading = false
+            updateMessageRes = outcomeRes
+        }
+    }
+
+    val noticeRes = updateMessageRes
+    val updateHint = when {
+        downloading -> stringResource(R.string.update_downloading)
+        checking -> stringResource(R.string.update_checking)
+        noticeRes != null -> stringResource(noticeRes)
+        availableUpdate != null -> stringResource(R.string.update_available, availableUpdate.versionName)
+        else -> stringResource(R.string.update_idle, currentVersion)
     }
 
     Column(
@@ -283,6 +349,20 @@ fun SettingsScreen(prefs: Prefs, onBack: () -> Unit, onOpenBattery: () -> Unit) 
                             .padding(horizontal = 10.dp, vertical = 5.dp)
                     )
                 }
+            }
+        }
+
+        SettingRow(
+            title = stringResource(R.string.settings_updates),
+            hint = updateHint
+        ) {
+            val update = availableUpdate
+            PillButton(
+                label = stringResource(
+                    if (update != null) R.string.update_install else R.string.update_check
+                )
+            ) {
+                if (update != null) startUpdateInstall(update) else runUpdateCheck()
             }
         }
 

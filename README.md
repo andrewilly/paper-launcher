@@ -6,9 +6,10 @@ Launcher minimale per Android in stile carta e inchiostro: sfondo color carta `#
 testo grigio scuro `#2C2A26`, icone stilizzate line-art. Nasce per il Galaxy S10+ (Android 12),
 funziona da Android 8 (API 26).
 
-Licenza **GPL-3.0** (`LICENSE`). Nessuna rete, nessun permesso runtime, nessun tracker.
+Licenza **GPL-3.0** (`LICENSE`). Nessun tracker, nessun permesso runtime. Rete **solo** per il
+controllo aggiornamenti (api.github.com, max 1 richiesta ogni 24 ore) e il download dell'APK della release.
 
-## Cosa fa (v0.8.1)
+## Cosa fa (v0.9.0)
 
 - **Home predefinita**: intent-filter `HOME` + `MAIN` + `DEFAULT` + `LAUNCHER`, `singleTask`.
 - **Home**: data in maiuscoletto e orologio serif; griglia 3×3 o 4×4; fino a 9 app preferite
@@ -37,6 +38,11 @@ Licenza **GPL-3.0** (`LICENSE`). Nessuna rete, nessun permesso runtime, nessun t
   quello salvato prima), dimensione testo, colonne della home,
   etichette sotto le icone, animazioni (indice A–Z), app nascoste con ripristino,
   e voce **Launcher predefinito → Apri** che porta alla schermata di sistema per scegliere l'app Home.
+- **Aggiornamenti** (Aspetto → **Aggiornamenti**): controllo dell'ultima release su GitHub (all'avvio del
+  launcher max una volta ogni 24 ore, oppure a mano con **Cerca**), download dell'APK con verifica della
+  firma e apertura dell'installer di sistema (**Scarica e installa**). Serve il permesso
+  "Installa app sconosciute" per Paper Launcher (al primo uso si apre la schermata di sistema).
+  Non si installa in silenzio: Android chiede sempre la conferma dell'utente.
 - **Batteria** (Aspetto → **Batteria**): livello, in carica/in uso, temperatura, salute, tensione e stato
   del Risparmio energetico di sistema; pillole verso **Risparmio energetico**, **Uso batteria**
   (Mantenimento dispositivo Samsung / Device care) e **Accesso ai dati di utilizzo**.
@@ -137,6 +143,26 @@ Con l'aggiornamento v0.4.0 l'opzione in-app usa un bitmap a piena risoluzione de
 - Nessun servizio, nessun wakelock, nessun polling: il broadcast batteria è registrato solo mentre la
   schermata Batteria è aperta. L'opzione C del report (toggle via ADB) non è stata implementata.
 
+## Aggiornamenti dell'app (v0.9.0)
+
+- **Controllo**: `https://api.github.com/repos/andrewilly/paper-launcher/releases/latest` (ultima release
+  non prerelease). Confronto numerico della versione con quella installata; l'APK è l'asset
+  `paper-launcher-<versione>.apk`. Una richiesta al massimo ogni 24 ore, all'avvio del launcher; la
+  pillola **Cerca** in Aspetto forza il controllo immediato.
+- **Installazione**: Aspetto → Aggiornamenti → **Scarica e installa**: l'APK è scaricato in
+  `cacheDir/updates`, verificata la stessa firma dell'app installata, poi si apre l'installer di
+  Android (FileProvider) dove confermi l'aggiornamento. Essendo la stessa chiave di firma, si installa
+  sopra la versione precedente senza perdere impostazioni.
+- **Permesso**: al primo tentativo Android può chiedere di consentire "Installa app sconosciute" a
+  Paper Launcher; l'app apre la schermata giusta (`ACTION_MANAGE_UNKNOWN_APP_SOURCES`) e ti dice di
+  ritoccare **Installa**.
+- **Limiti**: Android non permette l'installazione silenziosa da app normali (solo device owner/root):
+  il download è automatico, il tocco di conferma finale è obbligatorio. La verifica delle firme evita
+  di aprire l'installer con un APK non firmato dalla nostra chiave.
+- **Privacy**: la rete è usata solo verso `api.github.com` e `github.com` (asset APK), con
+  `User-Agent: PaperLauncher`; nessun dato personale, nessun analytics. Permessi aggiunti:
+  `INTERNET` e `REQUEST_INSTALL_PACKAGES`.
+
 ## Aggiornamenti (perché prima dava errore e come è risolto)
 
 Fino alla v0.2.0 l'APK era firmato con la chiave debug generata al volo a ogni run di CI:
@@ -189,6 +215,8 @@ compila debug e release e pubblica due artifact (`paper-launcher-debug`,
   - `ui/SystemIntents.kt` — intent di sistema: avvio app, sveglie, calendario, impostazioni Home
   - `admin/ScreenLock.kt` + `admin/PaperDeviceAdminReceiver.kt` — blocco schermo via amministratore dispositivo
   - `wallpaper/SystemWallpaper.kt` — sfondo di sistema color carta con backup/ripristino
+  - `updates/VersionCompare.kt` — confronto versioni (testato)
+  - `updates/UpdateChecker.kt` — controllo GitHub Releases, download APK, verifica firma, installer
 - `app/src/main/res/drawable/ic_*.xml` — 22 VectorDrawable (20 icone app + ricerca + indietro)
 - `tools/svg_to_drawable.py` — converte lo sprite del mockup in VectorDrawable
 - `preview/` — mockup HTML interattivo e anteprime PNG
@@ -206,6 +234,8 @@ compila debug e release e pubblica due artifact (`paper-launcher-debug`,
 - Il receiver degli eventi di pacchetto ricarica l'elenco app **fuori dal thread principale**
   (`Dispatchers.Default`), così non pesa anche con raffiche di eventi (avvio, aggiornamenti).
 - Rimossa la dipendenza inutilizzata `lifecycle-runtime-ktx` (resta `lifecycle-runtime-compose`).
+- Rete solo per gli aggiornamenti: max 1 richiesta HTTP ogni 24 ore all'avvio (pochi KB), più il
+  download dell'APK solo su richiesta esplicita.
 - Tema **Inchiostro** consigliato su OLED: la carta piena `#F4EFE4` consuma più della media
   (luminanza ~85–90% del bianco contro ~1–2% di `#1F1E1B`).
 
