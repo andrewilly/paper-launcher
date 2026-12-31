@@ -446,3 +446,27 @@ Ottimizzazioni risorse/batteria:
   batteria (schermata) già a vita limitata; cache icone `LruCache(96)` esistente.
 
 Versione 0.8.0 (versionCode 11).
+
+## 22. v0.8.1 — 31/12/2026: ottimizzazioni (thread del receiver, dipendenze)
+
+Richiesta utente dopo la v0.8.0: applicare i tweak proposti anziché lasciare tutto com'era.
+
+Modifiche apportate:
+- `LauncherApp`: il `BroadcastReceiver` degli eventi di pacchetto non chiama più
+  `repository.loadApps()` sul thread principale; usa `rememberCoroutineScope().launch` e
+  `withContext(Dispatchers.Default)` per costruire l'elenco, poi assegna lo stato Compose sul main.
+  Il receiver resta leggero anche con raffiche di eventi (boot, aggiornamenti app).
+- Rimossa la dipendenza `androidx.lifecycle:lifecycle-runtime-ktx` (inutilizzata: il codice usa
+  `androidx.lifecycle.Lifecycle` e `LifecycleEventEffect` da `lifecycle-runtime-compose`).
+  Aggiornato `gradle/libs.versions.toml`.
+
+Valutati e NON adottati (con motivo):
+- Inchiostro puro `#000000`: risparmio OLED di ~1–2% di luminanza rispetto a `#1F1E1B`, non percepibile.
+- Cache icone fallback 96→72 px: risparmio ~1–2 MB nel caso peggiore, ma icone sfocate e l'utente ha
+  detto che le icone vanno bene.
+- Baseline profile (macrobenchmark): richiede emulatore in CI; la home resta in memoria, guadagno reale nullo.
+- Rimozione di Material3: guadagno marginale con APK già 1,14 MB (R8), rischio UI.
+- Opzione C (grant ADB `WRITE_SECURE_SETTINGS` → `LOW_POWER` + soglia automatica): rimandata per scelta
+  dell'utente; unica leva di risparmio energetico di sistema rimasta.
+
+Versione 0.8.1 (versionCode 12).

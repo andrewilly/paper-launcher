@@ -8,7 +8,7 @@ funziona da Android 8 (API 26).
 
 Licenza **GPL-3.0** (`LICENSE`). Nessuna rete, nessun permesso runtime, nessun tracker.
 
-## Cosa fa (v0.8.0)
+## Cosa fa (v0.8.1)
 
 - **Home predefinita**: intent-filter `HOME` + `MAIN` + `DEFAULT` + `LAUNCHER`, `singleTask`.
 - **Home**: data in maiuscoletto e orologio serif; griglia 3×3 o 4×4; fino a 9 app preferite
@@ -195,7 +195,7 @@ compila debug e release e pubblica due artifact (`paper-launcher-debug`,
 - `wallpapers/` — sfondi pronti color carta/inchiostro per S10+ (PNG 1440×3040 e 1080×2280)
 - `docs/` — report di progetto e ricerca GitHub
 
-## Consumi e risorse (v0.8.0)
+## Consumi e risorse (v0.8.1)
 
 - La home non si ricompone più ogni secondo: data/ora vivono in un Composable isolato (`HomeHero`) che
   si aggiorna al **cambio di minuto** (60 tick/ora invece di 3600). Griglia, icone e gesture non vengono
@@ -203,7 +203,11 @@ compila debug e release e pubblica due artifact (`paper-launcher-debug`,
 - Release con **R8 + rimozione risorse**: APK più piccolo e meno memoria a runtime.
 - Zero servizi in background, zero wakelock, zero timer periodici; receiver di pacchetto e batteria
   registrati solo finché servono (Activity / schermata aperta).
-- Tema **Inchiostro** consigliato su OLED: la carta piena `#F4EFE4` consuma più della media.
+- Il receiver degli eventi di pacchetto ricarica l'elenco app **fuori dal thread principale**
+  (`Dispatchers.Default`), così non pesa anche con raffiche di eventi (avvio, aggiornamenti).
+- Rimossa la dipendenza inutilizzata `lifecycle-runtime-ktx` (resta `lifecycle-runtime-compose`).
+- Tema **Inchiostro** consigliato su OLED: la carta piena `#F4EFE4` consuma più della media
+  (luminanza ~85–90% del bianco contro ~1–2% di `#1F1E1B`).
 
 ## Licenza
 

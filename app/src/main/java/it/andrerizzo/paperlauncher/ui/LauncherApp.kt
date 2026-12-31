@@ -25,6 +25,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -53,6 +54,7 @@ import it.andrerizzo.paperlauncher.ui.theme.LocalPaper
 import it.andrerizzo.paperlauncher.ui.theme.PaperPalette
 import it.andrerizzo.paperlauncher.wallpaper.SystemWallpaper
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 enum class LauncherScreen { HOME, DRAWER, SETTINGS, BATTERY }
@@ -88,6 +90,7 @@ fun LauncherRoot(prefs: Prefs) {
     var screen by rememberSaveable { mutableStateOf(LauncherScreen.HOME) }
     val appsState = remember { mutableStateOf<List<AppEntry>>(emptyList()) }
     var actionTarget by remember { mutableStateOf<AppEntry?>(null) }
+    val scope = rememberCoroutineScope()
 
     val hidden = prefs.hidden
 
@@ -109,7 +112,11 @@ fun LauncherRoot(prefs: Prefs) {
     DisposableEffect(Unit) {
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(ctx: Context?, intent: Intent?) {
-                appsState.value = repository.loadApps(prefs.hidden)
+                // Elenco ricaricato fuori dal main thread: il receiver resta leggero anche quando
+                // arrivano raffiche di eventi di pacchetto (es. al boot o dopo un aggiornamento).
+                scope.launch {
+                    appsState.value = withContext(Dispatchers.Default) { repository.loadApps(prefs.hidden) }
+                }
             }
         }
         val filter = IntentFilter().apply {
