@@ -212,7 +212,10 @@ fun SettingsScreen(
             }
         }
 
-        SettingRow(title = stringResource(R.string.settings_columns)) {
+        SettingRow(
+            title = stringResource(R.string.settings_columns),
+            hint = stringResource(R.string.settings_columns_hint)
+        ) {
             Segmented(
                 options = listOf("3 × 3", "4 × 4"),
                 selectedIndex = if (prefs.homeColumns == 4) 1 else 0,

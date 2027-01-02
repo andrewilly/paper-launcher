@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Paper Launcher</string>
-    <string name="app_version">0.9.0</string>
+    <string name="app_version">0.9.1</string>
 
     <string name="all_apps">Tutte le app</string>
     <string name="search_hint">Cerca un\'app…</string>
@@ -16,6 +16,7 @@
     <string name="settings_font_scale">Dimensione testo</string>
     <string name="settings_font_scale_hint">serif di sistema</string>
     <string name="settings_columns">Griglia della home</string>
+    <string name="settings_columns_hint">fino a 9 app in 3×3, 16 in 4×4</string>
     <string name="settings_labels">Etichette sotto le icone</string>
     <string name="settings_animations">Animazioni</string>
     <string name="settings_hidden">App nascoste</string>

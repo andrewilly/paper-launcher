@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import it.andrerizzo.paperlauncher.R
 import it.andrerizzo.paperlauncher.data.AppEntry
 import it.andrerizzo.paperlauncher.data.AppRepository
+import it.andrerizzo.paperlauncher.data.HomeLayout
 import it.andrerizzo.paperlauncher.settings.Prefs
 import it.andrerizzo.paperlauncher.ui.AppTile
 import it.andrerizzo.paperlauncher.ui.theme.BookSerif
@@ -66,14 +67,17 @@ fun HomeScreen(
     val currentOnDoubleTapEmpty by rememberUpdatedState(onDoubleTapEmpty)
     var lastTapUptime by remember { mutableStateOf(0L) }
 
-    val homeApps = remember(apps, prefs.pinned) {
+    val homeApps = remember(apps, prefs.pinned, prefs.homeColumns) {
+        // Capacità e default dipendono dalla griglia scelta: 9/6 in 3×3, 16/8 in 4×4.
+        val slots = HomeLayout.slots(prefs.homeColumns)
+        val fallback = apps.take(HomeLayout.defaultCount(prefs.homeColumns))
         if (prefs.pinned.isEmpty()) {
-            apps.take(6)
+            fallback
         } else {
             apps.filter { it.packageName in prefs.pinned }
                 .sortedBy { prefs.pinned.indexOf(it.packageName) }
-                .take(9)
-                .ifEmpty { apps.take(6) }
+                .take(slots)
+                .ifEmpty { fallback }
         }
     }
 

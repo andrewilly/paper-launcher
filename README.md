@@ -12,8 +12,9 @@ controllo aggiornamenti (api.github.com, max 1 richiesta ogni 24 ore) e il downl
 ## Cosa fa (v0.9.0)
 
 - **Home predefinita**: intent-filter `HOME` + `MAIN` + `DEFAULT` + `LAUNCHER`, `singleTask`.
-- **Home**: data in maiuscoletto e orologio serif; griglia 3×3 o 4×4; fino a 9 app preferite
-  (di default le prime 6 in ordine alfabetico); riga "Tutte le app" in basso.
+- **Home**: data in maiuscoletto e orologio serif; griglia 3×3 o 4×4; fino a **9 app preferite in 3×3
+  e 16 in 4×4** (di default le prime 6 in 3×3 e le prime 8 in 4×4, in ordine alfabetico);
+  riga "Tutte le app" in basso.
 - **Tocco sull'orologio** → apre le sveglie: su Samsung avvia Samsung Clock con intent esplicito
   (`getLaunchIntentForPackage`, il Clock si apre sulla lista sveglie) perché su One UI
   `AlarmClock.ACTION_SHOW_ALARMS` spesso non è gestito; per gli altri clock prova `SHOW_ALARMS`

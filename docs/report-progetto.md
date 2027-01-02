@@ -508,3 +508,23 @@ Limiti dichiarati: Android non consente l'installazione silenziosa da app normal
 il controllo e il download sono automatici, la conferma finale nell'installer di sistema è dell'utente;
 al primo uso serve il permesso "Installa app sconosciute" per Paper Launcher. **Non provato su device**
 (rete, download, installer, FileProvider da verificare sul S10+).
+
+## 24. Fix v0.9.1 — 02/01/2027: griglia 4×4 limitata a 9 app (bug)
+
+Segnalazione utente: passando da griglia 3×3 a 4×4 la home mostra solo le prime nove app fissate.
+
+Verifica sul codice (bug confermato, due cause nello stesso blocco di `HomeScreen`):
+- `homeApps = remember(apps, prefs.pinned) { ... .take(9) ... }`: il limite era **fisso a 9** e
+  ignorava `prefs.homeColumns`; con 4×4 gli slot sono 16. Anche il default era `apps.take(6)`.
+- La chiave di `remember` non includeva `prefs.homeColumns`: cambiando la griglia la lista non veniva
+  ricalcolata finché non cambiavano `apps` o le app fissate (secondo motivo per cui restavano 9).
+
+Correzione:
+- Nuovo `data/HomeLayout.kt` (puro, testato): `normalize` (3..4), `slots(columns)` = columns²
+  (9 in 3×3, 16 in 4×4), `defaultCount(columns)` = columns×2 (6 in 3×3, 8 in 4×4).
+- `HomeScreen`: `remember(apps, prefs.pinned, prefs.homeColumns)` con `slots` e `defaultCount` da
+  `HomeLayout`; fallback se nessuna fissata installata invariato.
+- Aspetto: hint sulla riga "Griglia della home": "fino a 9 app in 3×3, 16 in 4×4".
+- Test: `HomeLayoutTest` (capienza, default, clamp).
+- Versione 0.9.1 (versionCode 14). Prima release che può essere installata dall'app stessa
+  (Aggiornamenti in Aspetto) partendo dalla v0.9.0.
